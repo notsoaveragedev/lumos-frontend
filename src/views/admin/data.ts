@@ -190,8 +190,8 @@ export const decisions = [
   {
     kind: "payouts",
     title: "Payouts that failed to send",
-    meta: "Bank details changed since last month",
-    action: "Retry payouts",
+    meta: "A name mismatch, a closed PayPal and a closed bank account",
+    action: "Fix payouts",
     path: "/admin/payouts",
     count: 3,
   },

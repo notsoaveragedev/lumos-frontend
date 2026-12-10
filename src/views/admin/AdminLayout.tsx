@@ -9,17 +9,21 @@ import {
 import type { ConsoleNavSection } from "../../components/console/ConsoleSidebar";
 import ConsoleLayout from "../../layout/ConsoleLayout";
 import StudioSkeleton from "../studio/components/StudioSkeleton";
-import { admin, decisions } from "./data";
+import { admin } from "./data";
 import { applications } from "./instructors/data";
-import { openQueue, openReports, pendingApplications, useAdmin } from "./store";
-
-const count = (kind: (typeof decisions)[number]["kind"]) =>
-  decisions.find((d) => d.kind === kind)?.count;
+import {
+  failedPayouts,
+  openQueue,
+  openReports,
+  pendingApplications,
+  useAdmin,
+} from "./store";
 
 const nav = (
   open: number,
   apps: number,
   reports: number,
+  payouts: number,
 ): ConsoleNavSection[] => [
   {
     label: "Platform",
@@ -52,7 +56,7 @@ const nav = (
         label: "Payouts",
         path: "/admin/payouts",
         icon: LuLandmark,
-        badge: count("payouts"),
+        badge: payouts,
       },
       { label: "Settings", path: "/admin/settings", icon: LuSettings },
     ],
@@ -68,6 +72,7 @@ const AdminLayout = () => {
         openQueue(state).length,
         pendingApplications(state, applications.length),
         openReports(state).length,
+        failedPayouts(state).length,
       )}
       user={admin}
       switchTo={{ label: "Learner view", path: "/dashboard" }}

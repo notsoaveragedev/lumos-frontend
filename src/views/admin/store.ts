@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { admin, queue } from "./data";
+import { issues, type Fix } from "./payouts/data";
 import { reports } from "./reports/data";
 
 export type Decision = "approved" | "sent-back";
@@ -11,6 +12,8 @@ interface AdminState {
   verdicts: Record<string, Verdict>;
   released: string[];
   resolved: Record<string, string>;
+  fixes: Record<string, Fix>;
+  runApproved: boolean;
 }
 
 let state: AdminState = {
@@ -19,6 +22,8 @@ let state: AdminState = {
   verdicts: {},
   released: [],
   resolved: {},
+  fixes: {},
+  runApproved: false,
 };
 
 const listeners = new Set<() => void>();
@@ -50,7 +55,28 @@ export const pendingApplications = (s: AdminState, total: number) =>
 export const openReports = (s: AdminState) =>
   reports.filter((r) => !s.resolved[r.id]);
 
+export const issueState = (s: AdminState, id: string): Fix | undefined =>
+  s.fixes[id] ?? (s.released.includes(id) ? "paid" : undefined);
+
+export const openIssues = (s: AdminState) =>
+  issues.filter((i) => !issueState(s, i.id));
+
+export const failedPayouts = (s: AdminState) =>
+  openIssues(s).filter((i) => i.kind === "failed");
+
 export const adminStore = {
+  fix: (id: string, fix: Fix) =>
+    update({ fixes: { ...state.fixes, [id]: fix } }),
+  unfix: (id: string) => {
+    const fixes = { ...state.fixes };
+    delete fixes[id];
+    update({
+      fixes,
+      released: state.released.filter((r) => r !== id),
+      runApproved: false,
+    });
+  },
+  approveRun: (runApproved: boolean) => update({ runApproved }),
   resolve: (id: string, outcome: string) =>
     update({ resolved: { ...state.resolved, [id]: outcome } }),
   reopen: (id: string) => {
