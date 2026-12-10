@@ -30,7 +30,7 @@ const CartDropdown = ({ open, onClose }: Props) => {
   return (
     <div
       ref={ref}
-      className="absolute top-14 right-0 w-[380px] bg-bg-primary rounded-2xl shadow-xl border border-lightborder z-50 overflow-hidden"
+      className="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:top-14 sm:right-0 sm:w-[380px] bg-bg-primary rounded-2xl shadow-xl border border-lightborder z-50 overflow-hidden"
     >
       {/* Header */}
       <div className="px-5 pt-4 pb-3 flex items-center justify-between border-b border-lightborder">

@@ -37,7 +37,7 @@ const AddTaskModal = ({ open, onClose, onSubmit }: AddTaskModalProps) => {
       okText="Create Task"
       cancelText="Cancel"
       width={480}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form
         form={form}
