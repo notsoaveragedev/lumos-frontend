@@ -7,10 +7,20 @@ const MONTH_NAMES = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-const activeDays: Record<string, Set<number>> = {
-  "2026-3": new Set([1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 14, 15, 16]),
-  "2026-2": new Set([1, 3, 4, 5, 7, 8, 10, 11, 14, 15, 18, 19, 20, 22, 25, 26, 27, 28]),
-  "2026-1": new Set([2, 3, 5, 6, 8, 12, 13, 14, 19, 20, 21, 26, 27]),
+const CURRENT_STREAK = 7;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Demo activity relative to today: the last CURRENT_STREAK days are all
+// active (matching the Day Streak stat), earlier days follow a fixed pattern.
+const isActiveDay = (date: Date) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const daysAgo = Math.round((today.getTime() - date.getTime()) / DAY_MS);
+  if (daysAgo < 0) return false;
+  if (daysAgo < CURRENT_STREAK) return true;
+  if (daysAgo === CURRENT_STREAK) return false;
+  const seed = date.getFullYear() * 372 + date.getMonth() * 31 + date.getDate();
+  return ((seed * 2654435761) >>> 0) % 10 < 6;
 };
 
 const getStreakDays = (year: number, month: number) => {
@@ -19,11 +29,10 @@ const getStreakDays = (year: number, month: number) => {
     year === today.getFullYear() && month === today.getMonth();
   const currentDay = today.getDate();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const active = activeDays[`${year}-${month + 1}`] ?? new Set<number>();
 
   return Array.from({ length: daysInMonth }, (_, i) => ({
     day: i + 1,
-    active: active.has(i + 1),
+    active: isActiveDay(new Date(year, month, i + 1)),
     today: isCurrentMonth && i + 1 === currentDay,
     future: isCurrentMonth ? i + 1 > currentDay : year > today.getFullYear() || (year === today.getFullYear() && month > today.getMonth()),
   }));
@@ -72,8 +81,8 @@ const StreakCalendar = () => {
           Streak Calendar
         </h3>
         <div className="flex items-center gap-1">
-          <LuFlame className="text-orange-500 text-sm" />
-          <span className="text-xs font-bold text-orange-500">
+          <LuFlame className="text-warning text-sm" />
+          <span className="text-xs font-bold text-warning">
             {streakCount} days
           </span>
         </div>

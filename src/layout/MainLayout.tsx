@@ -5,13 +5,18 @@ import Navbar from "../components/Navbar";
 import OnboardingModal from "../components/OnboardingModal";
 import { CartProvider } from "../context/CartContext";
 
+const ONBOARDED_KEY = "lumos.onboarded";
+
 const MainLayout = () => {
-  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => localStorage.getItem(ONBOARDED_KEY) !== "true",
+  );
   const location = useLocation();
   const isNoPadding = ["/inbox", "/community"].some(path => location.pathname.includes(path));
 
   const handleOnboardingSave = (data: { username: string; avatar: string }) => {
     console.log("Profile setup:", data);
+    localStorage.setItem(ONBOARDED_KEY, "true");
     setShowOnboarding(false);
   };
 

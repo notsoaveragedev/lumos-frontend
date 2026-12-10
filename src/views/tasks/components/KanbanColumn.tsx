@@ -46,7 +46,7 @@ const KanbanColumn = ({ column, tasks }: KanbanColumnProps) => {
     <div
       ref={setNodeRef}
       className={`flex flex-col rounded-xl bg-white shadow-sm transition-colors ${
-        isOver ? "ring-2 ring-primary ring-opacity-50" : ""
+        isOver ? "ring-2 ring-primary/50" : ""
       }`}
     >
       {/* Column Header */}

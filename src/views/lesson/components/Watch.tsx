@@ -88,9 +88,8 @@ const generateLessons = (): LessonItem[] => {
   return lessonTitles.map((title, index) => ({
     id: `lesson-${index + 1}`,
     title,
-    duration: `${Math.floor(Math.random() * 20) + 8}:${Math.floor(
-      Math.random() * 60,
-    )
+    // Fixed, varied durations (previously re-randomised on every render).
+    duration: `${8 + ((index * 7) % 20)}:${((index * 37 + 13) % 60)
       .toString()
       .padStart(2, "0")}`,
     completed: index < 7, // First 7 lessons completed
@@ -332,6 +331,8 @@ const mentorInfo = {
 const VIDEO_POSTER =
   "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1280&h=720&fit=crop";
 
+const LESSONS = generateLessons();
+
 const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -351,7 +352,7 @@ const Watch = () => {
   const [showControls, setShowControls] = useState(true);
   const [currentLessonIndex, setCurrentLessonIndex] = useState(0);
 
-  const lessons = generateLessons();
+  const lessons = LESSONS;
   const completedCount = lessons.filter((l) => l.completed).length;
   const currentLesson = lessons[currentLessonIndex];
 
@@ -519,8 +520,8 @@ const Watch = () => {
                 background: "white",
                 borderRadius: 8,
                 border: isCurrentChapter
-                  ? "2px solid var(--primary)"
-                  : "1px solid var(--border)",
+                  ? "2px solid var(--color-primary)"
+                  : "1px solid var(--color-border)",
               },
             };
           })}
@@ -577,7 +578,7 @@ const Watch = () => {
               marginBottom: 8,
               background: "white",
               borderRadius: 8,
-              border: "1px solid var(--border)",
+              border: "1px solid var(--color-border)",
             },
           }))}
         />
@@ -667,13 +668,13 @@ const Watch = () => {
               <div
                 ref={progressRef}
                 onClick={handleProgressClick}
-                className="w-full h-1 bg-white/30 rounded-full overflow-hidden cursor-pointer mb-3 group/progress"
+                className="w-full h-1 hover:h-1.5 bg-white/30 rounded-full cursor-pointer mb-3 group/progress transition-[height] duration-150"
               >
                 <motion.div
                   className="h-full bg-primary rounded-full relative"
                   style={{ width: `${progress}%` }}
                 >
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-md opacity-0 group-hover/progress:opacity-100 transition-opacity" />
+                  <div className="absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-md opacity-0 group-hover/progress:opacity-100 transition-opacity" />
                 </motion.div>
               </div>
 
@@ -795,7 +796,7 @@ const Watch = () => {
                     </div>
                     <div className="flex items-center gap-4 pt-2 border-t border-border">
                       <div className="flex items-center gap-1">
-                        <LuStar className="text-xs text-yellow-500 fill-yellow-500" />
+                        <LuStar className="text-xs text-warning fill-warning" />
                         <span className="text-[11px] font-medium text-text-primary">
                           {courseInfo.rating}
                         </span>
@@ -833,7 +834,7 @@ const Watch = () => {
                         </p>
                         <div className="flex items-center gap-3 mt-1.5">
                           <div className="flex items-center gap-1">
-                            <LuStar className="text-[10px] text-yellow-500 fill-yellow-500" />
+                            <LuStar className="text-[10px] text-warning fill-warning" />
                             <span className="text-[10px] font-medium">
                               {mentorInfo.rating}
                             </span>

@@ -3,7 +3,7 @@ import { LuTrophy, LuFlame, LuBookOpen } from "react-icons/lu";
 
 const statsCards = [
   { icon: LuTrophy, label: "Courses", value: "28", iconColor: "text-warning", iconBg: "bg-warning-bg" },
-  { icon: LuFlame, label: "Day Streak", value: "7", iconColor: "text-orange-500", iconBg: "bg-orange-50" },
+  { icon: LuFlame, label: "Day Streak", value: "7", iconColor: "text-warning", iconBg: "bg-warning-bg" },
   { icon: LuBookOpen, label: "In Progress", value: "3", iconColor: "text-pending", iconBg: "bg-pending-bg" },
   { icon: LuTrophy, label: "Completed", value: "12", iconColor: "text-warning", iconBg: "bg-warning-bg" },
 ];

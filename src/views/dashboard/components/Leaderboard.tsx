@@ -39,7 +39,7 @@ const leaderboardColumns: TableProps<LeaderboardEntry>["columns"] = [
     align: "right" as const,
     render: (streak: number) => (
       <div className="flex items-center justify-end gap-1">
-        <LuFlame className="text-orange-500 text-xs" />
+        <LuFlame className="text-warning text-xs" />
         <span className="text-xs font-semibold text-text-primary">
           {streak}
         </span>

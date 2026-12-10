@@ -15,7 +15,9 @@ const CartDropdown = ({ open, onClose }: Props) => {
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
+      // The wrapper also holds the trigger button, which toggles on its own.
+      const wrapper = ref.current?.parentElement ?? ref.current;
+      if (wrapper && !wrapper.contains(e.target as Node)) onClose();
     };
     if (open) document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);

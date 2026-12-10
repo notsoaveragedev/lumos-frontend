@@ -100,6 +100,10 @@ const Groups = () => {
   const activeGroup = DUMMY_GROUPS.find((g) => g.id === selectedGroupId);
   // Fallback all chats to g1 to ensure we have messages for demo
   const activeMessages = selectedGroupId ? (DUMMY_MESSAGES[selectedGroupId] || DUMMY_MESSAGES["g1"]) : [];
+  // One row per person who has posted in this group (excluding you).
+  const groupMembers = activeMessages.filter(
+    (msg, i, all) => msg.senderId !== "me" && all.findIndex((m) => m.senderId === msg.senderId) === i,
+  );
 
   const filteredGroups = DUMMY_GROUPS.filter(group => 
     group.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -206,15 +210,15 @@ const Groups = () => {
               <div className="border border-lightborder rounded-2xl p-6 bg-white shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)]">
                 <h3 className="font-medium text-text-primary mb-4 flex items-center justify-between">
                   Members List
-                  <span className="text-xs bg-bg-grey px-2.5 py-1 rounded-md text-text-muted font-medium border border-border/50">10 shown</span>
+                  <span className="text-xs bg-bg-grey px-2.5 py-1 rounded-md text-text-muted font-medium border border-border/50">{groupMembers.length} shown</span>
                 </h3>
                 <div className="flex flex-col gap-1">
-                  {DUMMY_MESSAGES["g1"].slice(0, 10).map((msg, idx) => (
+                  {groupMembers.map((msg, idx) => (
                     <div key={idx} className="flex items-center justify-between p-3 hover:bg-bg-grey rounded-xl transition-colors cursor-pointer group border border-transparent hover:border-lightborder/50">
                       <div className="flex items-center gap-3">
                         <Avatar src={msg.avatar || m1} size={40} className="border border-lightborder/50 shadow-sm" />
                         <div>
-                          <div className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{msg.senderName || 'Me'}</div>
+                          <div className="text-sm font-semibold text-text-primary group-hover:text-primary transition-colors">{msg.senderName}</div>
                           <div className="text-[11px] text-text-muted font-medium">{idx === 0 ? 'Admin' : 'Member'}</div>
                         </div>
                       </div>
@@ -237,7 +241,7 @@ const Groups = () => {
                   <h3 className="text-sm font-medium text-text-primary">{activeGroup.name}</h3>
                   <div className="flex items-center gap-1">
                     <LuHash size={12} className="text-text-muted" />
-                    <span className="text-[11px] text-text-muted">{activeGroup.members} Online</span>
+                    <span className="text-[11px] text-text-muted">{activeGroup.members}</span>
                   </div>
                 </div>
               </div>

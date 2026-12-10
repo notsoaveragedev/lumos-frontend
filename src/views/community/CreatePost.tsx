@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { TextAreaRef } from "antd/es/input/TextArea";
 import { Input, Button } from "antd";
 import { useNavigate } from "react-router-dom";
 import { 
@@ -28,8 +29,20 @@ const CreatePost = () => {
     navigate("/community");
   };
 
-  const insertFormatting = (prefix: string, suffix = "") => {
-    setContent((prev) => prev + prefix + "text" + suffix);
+  const textAreaRef = useRef<TextAreaRef>(null);
+
+  // Wraps the current selection (or a placeholder) and keeps it selected.
+  const insertFormatting = (prefix: string, suffix = "", placeholder = "text") => {
+    const el = textAreaRef.current?.resizableTextArea?.textArea;
+    const start = el?.selectionStart ?? content.length;
+    const end = el?.selectionEnd ?? content.length;
+    const selected = content.slice(start, end) || placeholder;
+    setContent(content.slice(0, start) + prefix + selected + suffix + content.slice(end));
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(start + prefix.length, start + prefix.length + selected.length);
+    });
   };
 
   return (
@@ -55,7 +68,7 @@ const CreatePost = () => {
             disabled={!title.trim() || !content.trim()}
             className="rounded-lg h-9 font-medium text-sm"
           >
-            Post Publish
+            Publish
           </Button>
         </div>
       </div>
@@ -76,30 +89,30 @@ const CreatePost = () => {
 
           {/* Formatting Toolbar */}
           <div className="px-4 py-2 bg-bg-grey border-b border-lightborder flex items-center gap-1 overflow-x-auto shrink-0">
-            <button onClick={() => insertFormatting("**", "**")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Bold">
+            <button onClick={() => insertFormatting("**", "**", "bold text")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Bold">
               <LuBold size={16} />
             </button>
-            <button onClick={() => insertFormatting("*", "*")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Italic">
+            <button onClick={() => insertFormatting("*", "*", "italic text")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Italic">
               <LuItalic size={16} />
             </button>
-            <button onClick={() => insertFormatting("### ")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Heading">
+            <button onClick={() => insertFormatting("### ", "", "Heading")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Heading">
               <LuHeading size={16} />
             </button>
             <div className="w-[1px] h-4 bg-border mx-1"></div>
-            <button onClick={() => insertFormatting("[title](url)")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Link">
+            <button onClick={() => insertFormatting("[", "](https://)", "link text")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Link">
               <LuLink size={16} />
             </button>
-            <button onClick={() => insertFormatting("> ")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Blockquote">
+            <button onClick={() => insertFormatting("> ", "", "Quote")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Blockquote">
               <LuQuote size={16} />
             </button>
-            <button onClick={() => insertFormatting("`", "`")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Inline Code">
+            <button onClick={() => insertFormatting("`", "`", "code")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Inline Code">
               <LuCode size={16} />
             </button>
             <div className="w-[1px] h-4 bg-border mx-1"></div>
-            <button onClick={() => insertFormatting("- ")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Bulleted List">
+            <button onClick={() => insertFormatting("- ", "", "List item")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Bulleted List">
               <LuList size={16} />
             </button>
-            <button onClick={() => insertFormatting("1. ")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Numbered List">
+            <button onClick={() => insertFormatting("1. ", "", "List item")} className="p-2 rounded hover:bg-bg-secondary text-text-secondary transition-colors" title="Numbered List">
               <LuListOrdered size={16} />
             </button>
             <div className="w-[1px] h-4 bg-border mx-1"></div>
@@ -112,6 +125,7 @@ const CreatePost = () => {
           <div className="flex-1 flex px-6 py-4">
             <Input.TextArea
               placeholder="What do you want to share with the community? (Markdown supported)"
+              ref={textAreaRef}
               value={content}
               onChange={(e) => setContent(e.target.value)}
               className="flex-1 !border-none !bg-transparent !shadow-none !ring-0 text-base resize-none"

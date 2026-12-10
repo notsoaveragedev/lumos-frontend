@@ -6,6 +6,7 @@ import {
   LuLaptop,
   LuGlobe,
   LuCamera,
+  LuUser,
   LuMail,
   LuPhone,
   LuMapPin,
@@ -120,7 +121,7 @@ const Settings = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                   <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Full Name</label>
-                  <Input defaultValue="John Doe" className="h-10 rounded-lg" prefix={<LuCamera size={14} className="text-text-muted" />} />
+                  <Input defaultValue="John Doe" className="h-10 rounded-lg" prefix={<LuUser size={14} className="text-text-muted" />} />
                 </div>
                 <div>
                   <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Email Address</label>
