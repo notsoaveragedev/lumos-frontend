@@ -12,6 +12,7 @@ interface ConsoleLayoutProps {
   sidebarFooter?: ReactNode;
   user: { name: string; role: string; avatar: string };
   switchTo: { label: string; path: string };
+  crumbs?: { label: string; path: string }[];
 }
 
 const ConsoleLayout = ({
@@ -20,11 +21,11 @@ const ConsoleLayout = ({
   sidebarFooter,
   user,
   switchTo,
+  crumbs = [],
 }: ConsoleLayoutProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const current = sections
-    .flatMap((s) => s.items)
+  const current = [...sections.flatMap((s) => s.items), ...crumbs]
     .filter((item) => pathname.startsWith(item.path))
     .sort((a, b) => b.path.length - a.path.length)[0];
 

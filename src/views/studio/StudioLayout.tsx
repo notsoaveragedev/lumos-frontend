@@ -85,6 +85,7 @@ const StudioLayout = () => (
     sections={sections}
     sidebarFooter={footer}
     user={teacher}
+    crumbs={[{ label: "New course", path: "/studio/new" }]}
     switchTo={{ label: "Learner view", path: "/dashboard" }}
   />
 );
