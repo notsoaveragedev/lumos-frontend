@@ -1,36 +1,44 @@
-import { motion } from "framer-motion";
-import { LuTrophy, LuFlame, LuBookOpen } from "react-icons/lu";
+import { LuAward, LuBookOpen, LuFlame, LuPlay } from "react-icons/lu";
+import CountUp from "../../../components/fx/CountUp";
+import LumenRays from "../../../components/fx/LumenRays";
 
-const statsCards = [
-  { icon: LuTrophy, label: "Courses", value: "28", iconColor: "text-warning", iconBg: "bg-warning-bg" },
-  { icon: LuFlame, label: "Day Streak", value: "7", iconColor: "text-warning", iconBg: "bg-warning-bg" },
-  { icon: LuBookOpen, label: "In Progress", value: "3", iconColor: "text-pending", iconBg: "bg-pending-bg" },
-  { icon: LuTrophy, label: "Completed", value: "12", iconColor: "text-warning", iconBg: "bg-warning-bg" },
+const stats = [
+  { icon: LuBookOpen, label: "Courses enrolled", value: 28, note: "+3 this month" },
+  { icon: LuFlame, label: "Day streak", value: 7, note: "Best is 21 days", featured: true },
+  { icon: LuPlay, label: "In progress", value: 3, note: "2 due this week" },
+  { icon: LuAward, label: "Completed", value: 12, note: "+2 vs last month" },
 ];
 
-const StatsCards = () => {
-  return (
-    <div className="grid grid-cols-4 gap-4 shrink-0">
-      {statsCards.map((card, i) => (
-        <motion.div
-          key={card.label}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.1, duration: 0.4 }}
-          whileHover={{ scale: 1.03, y: -2 }}
-          className="bg-primary rounded-xl p-5 flex items-center gap-4 shadow-sm cursor-pointer"
+const StatsCards = () => (
+  <div className="@container">
+    <div className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
+      {stats.map(({ icon: Icon, label, value, note, featured }) => (
+        <div
+          key={label}
+          className={`relative overflow-hidden rounded-2xl p-5 transition duration-300 hover:-translate-y-0.5 ${
+            featured
+              ? "bg-primary text-white shadow-[0_14px_30px_-14px_rgba(107,102,222,.8)]"
+              : "bg-white ring-1 ring-lightborder hover:shadow-[0_14px_30px_-16px_rgba(107,102,222,.45)]"
+          }`}
         >
-          <div className={`w-11 h-11 rounded-xl ${card.iconBg} flex items-center justify-center`}>
-            <card.icon className={`text-xl ${card.iconColor}`} />
+          {featured && <LumenRays tone="light" className="right-0 top-0 h-full w-2/3" spread={40} intensity={0.5} showSource={false} />}
+
+          <div className="relative flex items-start justify-between">
+            <p className={`text-xs font-medium ${featured ? "text-white/75" : "text-text-secondary"}`}>{label}</p>
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                featured ? "bg-white/15 text-white" : "bg-primary-light text-primary"
+              }`}
+            >
+              <Icon className="text-[15px]" />
+            </span>
           </div>
-          <div>
-            <p className="text-xl font-bold text-white">{card.value}</p>
-            <p className="text-xs text-white">{card.label}</p>
-          </div>
-        </motion.div>
+          <CountUp value={value} className="relative mt-1 block text-[1.75rem] font-semibold leading-tight tracking-[-0.02em]" />
+          <p className={`relative mt-1 text-[11px] ${featured ? "text-white/70" : "text-text-muted"}`}>{note}</p>
+        </div>
       ))}
     </div>
-  );
-};
+  </div>
+);
 
 export default StatsCards;

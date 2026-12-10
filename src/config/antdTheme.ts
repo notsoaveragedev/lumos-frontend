@@ -18,10 +18,20 @@ const antdTheme: ThemeConfig = {
   components: {
     Button: {
       fontFamily: '"Sora", sans-serif',
-      primaryShadow: "none",
+      fontWeight: 500,
+      primaryShadow: "0 8px 18px -10px rgba(107,102,222,.9)",
+      defaultShadow: "none",
       defaultBorderColor: "#e5e7eb",
-      borderRadius: 8,
+      defaultHoverBorderColor: "#6b66de",
+      borderRadius: 10,
+      borderRadiusLG: 12,
       controlHeight: 40,
+      controlHeightLG: 46,
+    },
+    Modal: {
+      borderRadiusLG: 20,
+      titleFontSize: 18,
+      contentBg: "#ffffff",
     },
     Input: {
       fontFamily: '"Sora", sans-serif',

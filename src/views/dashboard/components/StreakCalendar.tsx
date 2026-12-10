@@ -1,17 +1,11 @@
 import { useState } from "react";
-import { LuFlame, LuCircle, LuChevronLeft, LuChevronRight } from "react-icons/lu";
-import { PiCheckCircleFill } from "react-icons/pi";
-
-const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
+import { LuChevronLeft, LuChevronRight, LuFlame } from "react-icons/lu";
+import Panel from "./Panel";
 
 const CURRENT_STREAK = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Demo activity relative to today: the last CURRENT_STREAK days are all
-// active (matching the Day Streak stat), earlier days follow a fixed pattern.
+// Demo data: the last 7 days are active, earlier days follow a fixed pattern.
 const isActiveDay = (date: Date) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -23,119 +17,93 @@ const isActiveDay = (date: Date) => {
   return ((seed * 2654435761) >>> 0) % 10 < 6;
 };
 
-const getStreakDays = (year: number, month: number) => {
+const getDays = (year: number, month: number) => {
   const today = new Date();
-  const isCurrentMonth =
-    year === today.getFullYear() && month === today.getMonth();
-  const currentDay = today.getDate();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  return Array.from({ length: daysInMonth }, (_, i) => ({
-    day: i + 1,
-    active: isActiveDay(new Date(year, month, i + 1)),
-    today: isCurrentMonth && i + 1 === currentDay,
-    future: isCurrentMonth ? i + 1 > currentDay : year > today.getFullYear() || (year === today.getFullYear() && month > today.getMonth()),
-  }));
+  today.setHours(0, 0, 0, 0);
+  const count = new Date(year, month + 1, 0).getDate();
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(year, month, i + 1);
+    return {
+      day: i + 1,
+      active: isActiveDay(date),
+      today: date.getTime() === today.getTime(),
+      future: date > today,
+    };
+  });
 };
 
-const getFirstDayOffset = (year: number, month: number) => {
-  const day = new Date(year, month, 1).getDay();
-  return day === 0 ? 6 : day - 1;
+// Monday-first offset for the first day of the month.
+const getOffset = (year: number, month: number) => (new Date(year, month, 1).getDay() + 6) % 7;
+
+const cellClass = (d: ReturnType<typeof getDays>[number]) => {
+  if (d.future) return "text-text-muted/50";
+  if (d.active) return "bg-primary text-white";
+  return "bg-bg-grey text-text-muted";
 };
+
+const navClass =
+  "flex h-7 w-7 items-center justify-center rounded-lg text-text-muted transition hover:bg-bg-grey hover:text-text-primary disabled:pointer-events-none disabled:opacity-30";
 
 const StreakCalendar = () => {
-  const today = new Date();
-  const [year, setYear] = useState(today.getFullYear());
-  const [month, setMonth] = useState(today.getMonth());
+  const now = new Date();
+  const [view, setView] = useState({ year: now.getFullYear(), month: now.getMonth() });
+  const isCurrentMonth = view.year === now.getFullYear() && view.month === now.getMonth();
 
-  const isCurrentMonth =
-    year === today.getFullYear() && month === today.getMonth();
-
-  const goToPrev = () => {
-    if (month === 0) {
-      setMonth(11);
-      setYear((y) => y - 1);
-    } else {
-      setMonth((m) => m - 1);
-    }
+  const shift = (by: number) => {
+    const d = new Date(view.year, view.month + by, 1);
+    setView({ year: d.getFullYear(), month: d.getMonth() });
   };
 
-  const goToNext = () => {
-    if (isCurrentMonth) return;
-    if (month === 11) {
-      setMonth(0);
-      setYear((y) => y + 1);
-    } else {
-      setMonth((m) => m + 1);
-    }
-  };
-
-  const days = getStreakDays(year, month);
-  const offset = getFirstDayOffset(year, month);
-  const streakCount = days.filter((d) => d.active).length;
+  const days = getDays(view.year, view.month);
+  const activeCount = days.filter((d) => d.active).length;
+  const monthName = new Date(view.year, view.month).toLocaleDateString("en-US", { month: "long" });
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-text-primary">
-          Streak Calendar
-        </h3>
-        <div className="flex items-center gap-1">
-          <LuFlame className="text-warning text-sm" />
-          <span className="text-xs font-bold text-warning">
-            {streakCount} days
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between">
-        <button
-          onClick={goToPrev}
-          className="p-1 rounded-lg hover:bg-bg-secondary text-text-muted hover:text-text-primary transition-colors cursor-pointer"
-        >
-          <LuChevronLeft className="text-sm" />
-        </button>
-        <span className="text-xs font-semibold text-text-primary">
-          {MONTH_NAMES[month]} {year}
+    <Panel
+      title="Streak"
+      action={
+        <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2.5 py-1 text-[11px] font-semibold text-warning">
+          <LuFlame /> {CURRENT_STREAK} days
         </span>
-        <button
-          onClick={goToNext}
-          disabled={isCurrentMonth}
-          className={`p-1 rounded-lg transition-colors cursor-pointer ${
-            isCurrentMonth
-              ? "text-border cursor-not-allowed"
-              : "hover:bg-bg-secondary text-text-muted hover:text-text-primary"
-          }`}
-        >
-          <LuChevronRight className="text-sm" />
+      }
+    >
+      <div className="mb-3 flex items-center justify-between">
+        <button type="button" aria-label="Previous month" onClick={() => shift(-1)} className={navClass}>
+          <LuChevronLeft />
+        </button>
+        <span className="text-xs font-medium text-text-primary">
+          {monthName} {view.year}
+        </span>
+        <button type="button" aria-label="Next month" onClick={() => shift(1)} disabled={isCurrentMonth} className={navClass}>
+          <LuChevronRight />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-x-1 gap-y-2">
+      <div className="grid grid-cols-7 gap-1.5 text-center">
         {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-          <span
-            key={i}
-            className="text-center text-[10px] text-text-muted font-medium"
-          >
+          <span key={i} className="pb-1 text-[10px] font-medium text-text-muted">
             {d}
           </span>
         ))}
-        {Array.from({ length: offset }).map((_, i) => (
-          <div key={`empty-${i}`} />
+        {Array.from({ length: getOffset(view.year, view.month) }).map((_, i) => (
+          <span key={`pad-${i}`} />
         ))}
-        {days.map((day) => (
-          <div key={day.day} className="flex justify-center py-0.5">
-            {day.future ? (
-              <LuCircle className="text-lg text-border" />
-            ) : day.active ? (
-              <PiCheckCircleFill className="text-lg text-primary" />
-            ) : (
-              <LuCircle className="text-lg text-border-dark" />
-            )}
-          </div>
+        {days.map((d) => (
+          <span
+            key={d.day}
+            className={`flex aspect-square items-center justify-center rounded-lg text-[11px] font-medium tabular-nums transition-colors ${cellClass(d)} ${
+              d.today ? "ring-2 ring-primary ring-offset-2" : ""
+            }`}
+          >
+            {d.day}
+          </span>
         ))}
       </div>
-    </div>
+
+      <p className="mt-4 text-xs text-text-secondary">
+        <span className="font-semibold text-text-primary">{activeCount} active days</span> in {monthName}
+      </p>
+    </Panel>
   );
 };
 

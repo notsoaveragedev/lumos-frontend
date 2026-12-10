@@ -50,13 +50,13 @@ const ProductPreview = () => {
           </div>
         </div>
         <div className="flex min-h-0 flex-1 gap-6 overflow-hidden p-6">
-          <div className="flex min-w-0 flex-[4.5] flex-col gap-6">
+          <div className="flex min-w-0 flex-[4.5] flex-col gap-6 [&>*]:shrink-0">
             <WelcomeBanner />
             <StatsCards />
             <TopSkills />
             <ContinueWatching />
           </div>
-          <div className="flex min-w-0 flex-[1.5] flex-col gap-5">
+          <div className="flex min-w-0 flex-[1.5] flex-col gap-5 [&>*]:shrink-0">
             <ProfileCard />
             <LearningActivityChart />
             <Leaderboard />
