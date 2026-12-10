@@ -1,136 +1,116 @@
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LuArrowLeft, LuX, LuShieldCheck, LuClock, LuBookOpen, LuStar } from "react-icons/lu";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { LuArrowLeft, LuClock, LuTrash2 } from "react-icons/lu";
 import { useCart } from "../../context/useCart";
+import PaymentPanel from "./components/PaymentPanel";
+import OrderSummary from "./components/OrderSummary";
+import Receipt, { type Order } from "./components/Receipt";
+import EmptyCart from "./components/EmptyCart";
+
+const PAY_TIME = 2700; // matches the three steps on the pay button
 
 const Checkout = () => {
   const navigate = useNavigate();
   const { state, dispatch } = useCart();
+  const [code, setCode] = useState<string | null>(null);
+  const [paidWith, setPaidWith] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [order, setOrder] = useState<Order | null>(null);
 
   const subtotal = state.items.reduce((s, i) => s + i.price, 0);
-  const tax = subtotal * 0.1;
-  const total = subtotal + tax;
+  const onReady = useCallback((p: string | null) => setPaidWith(p), []);
+
+  // Fake the payment, then swap the page for the receipt.
+  const pay = (method: string) => {
+    setPaying(true);
+    setTimeout(() => {
+      setOrder({ id: `LMS-${Math.floor(10000 + Math.random() * 89999)}`, items: state.items, subtotal, code, paidWith: method });
+      dispatch({ type: "CLEAR_CART" });
+      setPaying(false);
+    }, PAY_TIME);
+  };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-bg-grey">
-      <div className="max-w-5xl mx-auto px-6 py-8">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
-          <button
-            onClick={() => navigate(-1)}
-            className="p-2 hover:bg-bg-primary rounded-full transition-colors text-text-secondary"
-          >
-            <LuArrowLeft size={20} />
-          </button>
-          <h1 className="text-xl font-bold text-text-primary">Checkout</h1>
-          <span className="text-[12px] text-text-muted bg-bg-primary px-3 py-1 rounded-full border border-lightborder font-medium">
-            {state.items.length} course{state.items.length !== 1 ? "s" : ""}
-          </span>
-        </div>
-
-        {state.items.length === 0 ? (
-          <div className="bg-bg-primary rounded-xl border border-lightborder p-16 text-center shadow-sm">
-            <p className="text-lg font-medium text-text-primary mb-2">Your cart is empty</p>
-            <p className="text-[13px] text-text-muted mb-6">Add courses from the Lesson page to get started.</p>
-            <button
-              onClick={() => navigate("/lesson")}
-              className="bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors shadow-sm"
-            >
-              Browse Courses
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-5">
-              {state.items.map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-bg-primary rounded-lg border border-lightborder p-5 shadow-sm flex gap-5 group hover:shadow-md transition-shadow"
-                >
-                  <div className="relative shrink-0">
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-48 h-32 rounded-lg object-cover shadow-sm"
-                    />
-                    <span className="absolute top-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-sm">
-                      Course
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0 flex flex-col py-1">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="text-[15px] font-bold text-text-primary leading-snug">{item.name}</h3>
-                        <p className="text-[12px] text-text-muted mt-1.5">by {item.instructor}</p>
-                      </div>
-                      <button
-                        onClick={() => dispatch({ type: "REMOVE_FROM_CART", payload: item.id })}
-                        className="p-2 text-text-muted hover:text-error hover:bg-error/10 rounded-lg transition-all shrink-0 opacity-0 group-hover:opacity-100"
-                      >
-                        <LuX size={16} />
-                      </button>
-                    </div>
-                    <div className="flex items-center gap-4 mt-3">
-                      <span className="text-[11px] text-text-muted flex items-center gap-1.5 bg-bg-grey px-2.5 py-1 rounded-lg">
-                        <LuClock size={12} /> {item.duration}
-                      </span>
-                      <span className="text-[11px] text-text-muted flex items-center gap-1.5 bg-bg-grey px-2.5 py-1 rounded-lg">
-                        <LuBookOpen size={12} /> Full Access
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between mt-auto pt-3">
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <LuStar key={star} size={12} className={`${star <= 4 ? "text-warning fill-warning" : "text-warning/40 fill-warning/40"}`} />
-                        ))}
-                        <span className="text-[10px] text-text-muted ml-1">4.8</span>
-                      </div>
-                      <span className="text-lg font-bold text-primary">${item.price.toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
-              <div className="bg-bg-primary rounded-lg border border-lightborder p-6 shadow-sm sticky top-8">
-                <h3 className="text-sm font-bold text-text-primary mb-5">Order Summary</h3>
-                <div className="space-y-3 mb-5">
-                  <div className="flex justify-between text-[13px]">
-                    <span className="text-text-secondary">Subtotal</span>
-                    <span className="font-medium text-text-primary">${subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between text-[13px]">
-                    <span className="text-text-secondary">Tax (10%)</span>
-                    <span className="font-medium text-text-primary">${tax.toFixed(2)}</span>
-                  </div>
-                  <div className="border-t border-lightborder pt-3 flex justify-between">
-                    <span className="text-sm font-bold text-text-primary">Total</span>
-                    <span className="text-lg font-bold text-primary">${total.toFixed(2)}</span>
-                  </div>
-                </div>
-
+    <MotionConfig reducedMotion="user">
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto max-w-[1180px] p-4 sm:p-6">
+          {order ? (
+            <Receipt order={order} />
+          ) : state.items.length === 0 ? (
+            <EmptyCart />
+          ) : (
+            <>
+              <div className="mb-6 flex items-center gap-3">
                 <button
-                  onClick={() => {
-                    dispatch({ type: "CLEAR_CART" });
-                    navigate("/lesson");
-                  }}
-                  className="w-full bg-primary hover:bg-primary-hover text-white py-3 rounded-lg text-sm font-semibold transition-colors shadow-sm mb-3"
+                  type="button"
+                  aria-label="Go back"
+                  onClick={() => navigate(-1)}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-text-secondary ring-1 ring-lightborder transition hover:text-text-primary"
                 >
-                  Complete Purchase
+                  <LuArrowLeft />
                 </button>
-
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted">
-                  <LuShieldCheck size={13} className="text-success" />
-                  30-day money-back guarantee
-                </div>
+                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">Checkout</h1>
               </div>
-            </div>
-          </div>
-        )}
+
+              <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+                <div className="min-w-0 space-y-6">
+                  {/* Courses in the cart */}
+                  <section className="rounded-[22px] bg-white p-5 ring-1 ring-lightborder sm:p-6">
+                    <h2 className="text-base font-semibold text-text-primary">Your courses</h2>
+                    <ul className="mt-4">
+                      <AnimatePresence initial={false}>
+                        {state.items.map((item) => (
+                          <motion.li
+                            key={item.id}
+                            layout
+                            exit={{ opacity: 0, x: -40, height: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className="group flex items-center gap-4 overflow-hidden border-b border-lightborder py-3 first:pt-0 last:border-0 last:pb-0"
+                          >
+                            <img src={item.image} alt="" className="h-14 w-20 shrink-0 rounded-xl object-cover sm:h-16 sm:w-24" />
+                            <div className="min-w-0 flex-1">
+                              <p className="line-clamp-2 text-sm font-medium text-text-primary">{item.name}</p>
+                              <p className="mt-0.5 flex items-center gap-3 text-xs text-text-muted">
+                                {item.instructor}
+                                <span className="hidden items-center gap-1 sm:flex">
+                                  <LuClock /> {item.duration}
+                                </span>
+                              </p>
+                            </div>
+                            <span className="text-sm font-semibold text-text-primary tabular-nums">${item.price.toFixed(2)}</span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${item.name}`}
+                              onClick={() => dispatch({ type: "REMOVE_FROM_CART", payload: item.id })}
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-error-bg hover:text-error"
+                            >
+                              <LuTrash2 />
+                            </button>
+                          </motion.li>
+                        ))}
+                      </AnimatePresence>
+                    </ul>
+                  </section>
+
+                  <PaymentPanel onReady={onReady} onExpress={pay} paying={paying} />
+                </div>
+
+                <OrderSummary
+                  count={state.items.length}
+                  subtotal={subtotal}
+                  code={code}
+                  onCode={setCode}
+                  ready={!!paidWith}
+                  paying={paying}
+                  onPay={() => paidWith && pay(paidWith)}
+                />
+              </div>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 };
 
