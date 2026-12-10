@@ -1,18 +1,21 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { LuImage } from "react-icons/lu";
 import avatarImg from "../../assets/images/avatars/m1.jpg";
 import PostCard from "./components/PostCard";
 import CommunityRail from "./components/CommunityRail";
 import Owl from "../../components/fx/Owl";
-import { posts, TOPICS } from "./data";
+import { posts, TOPICS, type Post } from "./data";
 import { ease } from "../../lib/motion";
 
 const Home = () => {
   const navigate = useNavigate();
   const [topic, setTopic] = useState<(typeof TOPICS)[number]>("All");
-  const visible = posts.filter((p) => topic === "All" || p.topic === topic);
+  // A post just published from the editor shows up first.
+  const created = (useLocation().state as { newPost?: Post } | null)?.newPost;
+  const feed = created ? [created, ...posts] : posts;
+  const visible = feed.filter((p) => topic === "All" || p.topic === topic);
   const write = () => navigate("/community/create-post");
 
   return (

@@ -1,215 +1,150 @@
 import { useState } from "react";
-import { Avatar } from "antd";
+import { AnimatePresence, motion } from "framer-motion";
+import { LuArrowBigUp, LuMessageCircle, LuTrendingUp, LuX } from "react-icons/lu";
+import Page from "./components/Page";
+import TopicPit from "./components/TopicPit";
+import PeepAvatar from "../../components/fx/PeepAvatar";
+import CountUp from "../../components/fx/CountUp";
+import Owl from "../../components/fx/Owl";
+import { discussions, hotTopics, topContributors } from "./data";
+import { ease } from "../../lib/motion";
 
-import f1 from "../../assets/images/avatars/f1.jpg";
-import m1 from "../../assets/images/avatars/m1.jpg";
-import f2 from "../../assets/images/avatars/f2.jpg";
-import m2 from "../../assets/images/avatars/m2.jpg";
-
-interface Post {
-  id: string;
-  title: string;
-  description?: string;
-  author: string;
-  avatar: string;
-  readTime: string;
-  image: string;
-  tags: string[];
-}
-
-const TOP_POSTS: Post[] = [
-  {
-    id: "t1",
-    title: "Stunned, stuck, overwhelmed? Here's how to turn chaos into clarity and growth",
-    description: "Learn practical strategies for building resilience in your life. From a growth mindset to strong support networks, bounce back from setbacks with these tips.",
-    author: "Olivia Brooks",
-    avatar: f1,
-    readTime: "9 min read",
-    image: "https://images.unsplash.com/photo-1542204165-65bf26472b9b?auto=format&fit=crop&q=80&w=1200",
-    tags: ["Growth", "Resilience", "Mindset"]
-  },
-  {
-    id: "t2",
-    title: "Shrink your digital footprint, step by step",
-    description: "Reduce your environmental impact with practical tips for eco-friendly living.",
-    author: "Daniel Foster",
-    avatar: m1,
-    readTime: "7 min read",
-    image: "https://images.unsplash.com/photo-1518020382113-a7e8fc38eac9?auto=format&fit=crop&q=80&w=800",
-    tags: ["Minimalism", "Impact"]
-  },
-  {
-    id: "t3",
-    title: "Stronger relationships start with empathy",
-    description: "Learn to develop your empathic skills and build better relationships in your personal life.",
-    author: "Benjamin Cole",
-    avatar: m2,
-    readTime: "4 min read",
-    image: "https://images.unsplash.com/photo-1493612276216-ee3925520721?auto=format&fit=crop&q=80&w=800",
-    tags: ["Communication", "Growth"]
-  }
+const pulse = [
+  { label: "New posts this week", value: 2031 },
+  { label: "Questions answered", value: 846 },
+  { label: "New members", value: 312 },
 ];
-
-const FEED_POSTS: Post[] = [
-  {
-    id: "f1",
-    title: "Breaking the cycle of negative self-talk",
-    description: "Negative self-talk can hold us back and prevent us from reaching our full potential. In this article, we'll explore the concept of a growth mindset.",
-    author: "Dr. Sophia Nguyen",
-    avatar: f2,
-    readTime: "13 min read",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=600",
-    tags: ["Psychology", "Growth", "Mindset"]
-  },
-  {
-    id: "f2",
-    title: "The art of sustainable focus in a distracted world",
-    description: "How to regain your attention span and do deep work when everything around you is designed to steal it.",
-    author: "Nathan Reid",
-    avatar: m1,
-    readTime: "10 min read",
-    image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=600",
-    tags: ["Productivity", "Focus"]
-  }
-];
-
-const WRITERS = [
-  { id: "w1", name: "Michelle Rodriguez", title: "Social Psychologist", avatar: f1 },
-  { id: "w2", name: "Dave Kim", title: "Environmental Scientist", avatar: m1 },
-  { id: "w3", name: "Dr. Sophia Nguyen", title: "Psychologist", avatar: f2 },
-  { id: "w4", name: "Ethan Parker", title: "Behavioral Scientist", avatar: m2 },
-];
-
-const TABS = ["View all", "Editor's pick", "Most discussed", "Deep dives", "Short reads", "For you"];
 
 const Trending = () => {
-  const [activeTab, setActiveTab] = useState("View all");
+  const [tag, setTag] = useState<string | null>(null);
+  const [voted, setVoted] = useState<string[]>([]);
+  const shown = discussions.filter((d) => !tag || d.tag === tag);
+  const vote = (id: string) => setVoted((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]));
 
   return (
-    <div className="flex-1 overflow-y-auto bg-bg-primary px-8 py-10 w-full">
-      <div className="max-w-[1200px] mx-auto space-y-12">
-        
-        <div className="grid grid-cols-1 lg:grid-cols-3 lg:grid-rows-2 gap-6 lg:gap-8 lg:max-h-[600px]">
-          <div className="lg:col-span-2 lg:row-span-2 group cursor-pointer flex flex-col h-full overflow-hidden">
-            <div className="rounded-xl overflow-hidden mb-4 flex-1 shadow-sm shrink-0 min-h-[240px]">
-              <img src={TOP_POSTS[0].image} alt="Featured" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-            </div>
-            <div className="shrink-0 flex flex-col">
-              <div className="flex items-center gap-3 mb-3">
-                <Avatar src={TOP_POSTS[0].avatar} size={32} className="border border-lightborder/50 shadow-sm" />
-                <div>
-                  <p className="text-sm font-semibold text-text-primary">{TOP_POSTS[0].author}</p>
-                  <p className="text-[11px] text-text-muted">{TOP_POSTS[0].readTime}</p>
-                </div>
-              </div>
-              <h1 className="text-[22px] font-bold text-text-primary mb-2 leading-tight group-hover:text-primary transition-colors">{TOP_POSTS[0].title}</h1>
-              <p className="text-text-secondary text-[13px] leading-relaxed mb-4 line-clamp-2">{TOP_POSTS[0].description}</p>
-              <div className="flex items-center gap-2">
-                {TOP_POSTS[0].tags.map(tag => (
-                  <span key={tag} className={`text-[11px] px-2.5 py-1 rounded-md border ${tag === TOP_POSTS[0].tags[0] ? 'bg-text-primary text-white border-text-primary' : 'bg-bg-grey text-text-secondary border-border/50'} font-medium`}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {TOP_POSTS.slice(1).map((post) => (
-            <div key={post.id} className="lg:col-span-1 lg:row-span-1 group cursor-pointer flex flex-col h-full overflow-hidden">
-              <div className="rounded-xl overflow-hidden mb-3 h-[140px] shadow-sm shrink-0">
-                <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-              </div>
-              <div className="shrink-0 flex flex-col">
-                <div className="flex items-center gap-2 mb-2">
-                  <Avatar src={post.avatar} size={24} className="border border-lightborder/50 shadow-sm shrink-0" />
-                  <div>
-                    <p className="text-[13px] font-semibold text-text-primary leading-tight">{post.author}</p>
-                    <p className="text-[10px] text-text-muted leading-tight">{post.readTime}</p>
-                  </div>
-                </div>
-                <h3 className="text-[15px] font-bold text-text-primary mb-1.5 leading-tight group-hover:text-primary transition-colors line-clamp-2">{post.title}</h3>
-                <p className="text-text-secondary text-[12px] leading-relaxed mb-2 line-clamp-1">{post.description}</p>
-                <div className="flex items-center gap-2 mt-auto">
-                  {post.tags.map((tag, i) => (
-                    <span key={tag} className={`text-[10px] px-1.5 py-0.5 rounded-md border ${i === 0 ? 'bg-text-primary text-white border-text-primary' : 'bg-transparent text-text-secondary border-border/70'} font-medium`}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="border-b border-lightborder flex overflow-x-auto hide-scrollbar">
-          {TABS.map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`pb-4 px-2 text-sm font-medium whitespace-nowrap mr-6 transition-colors border-b-2
-                ${activeTab === tab ? "border-text-primary text-text-primary" : "border-transparent text-text-muted hover:text-text-secondary"}`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Lower Section Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-          
-          {/* Left Feed */}
-          <div className="lg:col-span-2 space-y-10">
-            {FEED_POSTS.map((post) => (
-              <div key={post.id} className="flex flex-col sm:flex-row gap-6 group cursor-pointer border-b border-lightborder/50 pb-8 last:border-0 last:pb-0">
-                <div className="sm:w-64 h-40 rounded-xl overflow-hidden shrink-0 shadow-sm">
-                  <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-3 mb-3">
-                    <Avatar src={post.avatar} size={28} className="border border-lightborder/50 shadow-sm shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold text-text-primary">{post.author}</p>
-                      <p className="text-[11px] text-text-muted">{post.readTime}</p>
-                    </div>
-                  </div>
-                  <h3 className="text-[17px] font-bold text-text-primary mb-2 leading-tight group-hover:text-primary transition-colors">{post.title}</h3>
-                  <p className="text-text-secondary text-[13px] leading-relaxed mb-4">{post.description}</p>
-                  <div className="flex items-center gap-2 mt-auto">
-                    {post.tags.map((tag, i) => (
-                      <span key={tag} className={`text-[11px] px-2 py-0.5 rounded-md border ${i === 0 ? 'bg-text-primary text-white border-text-primary' : 'bg-transparent text-text-secondary border-border/70 '} font-medium`}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+    <Page>
+      {/* Hero with the topic pit */}
+      <section className="grid gap-6 rounded-[24px] bg-white p-5 ring-1 ring-lightborder sm:p-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-center">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-text-primary [text-wrap:balance]">
+            What learners are talking about
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+            This week's busiest topics. Throw them around, or tap one to see its threads.
+          </p>
+          <dl className="mt-5 grid grid-cols-3 gap-2 lg:grid-cols-1">
+            {pulse.map((p) => (
+              <div key={p.label} className="rounded-2xl bg-bg-grey px-3.5 py-3">
+                <dd className="text-lg font-semibold text-text-primary tabular-nums">
+                  <CountUp value={p.value} />
+                </dd>
+                <dt className="text-[11px] text-text-muted">{p.label}</dt>
               </div>
             ))}
-          </div>
-
-          {/* Right Sidebar (Trending Writers) */}
-          <div className="lg:pl-8 lg:border-l border-lightborder h-max sticky top-0 pb-10">
-            <h3 className="text-lg font-bold text-text-primary mb-6">Trending writers</h3>
-            <div className="space-y-6">
-              {WRITERS.map(writer => (
-                <div key={writer.id} className="flex items-center justify-between group">
-                  <div className="flex items-center gap-3 items-center w-full min-w-0 pr-3">
-                    <Avatar src={writer.avatar} size={42} className="border border-lightborder/50 shadow-sm shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-text-primary truncate cursor-pointer group-hover:text-primary transition-colors">{writer.name}</p>
-                      <p className="text-[12px] text-text-secondary truncate">{writer.title}</p>
-                    </div>
-                  </div>
-                  <button className="shrink-0 bg-text-primary hover:bg-black text-white px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors shadow-sm">
-                    Follow
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
+          </dl>
         </div>
+        <TopicPit topics={hotTopics} active={tag} onPick={(t) => setTag((cur) => (cur === t ? null : t))} />
+      </section>
 
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {/* Ranked threads */}
+        <section className="rounded-[22px] bg-white p-2 ring-1 ring-lightborder">
+          <div className="flex items-center justify-between px-3 py-2.5">
+            <h2 className="text-sm font-semibold text-text-primary">Top threads this week</h2>
+            {tag && (
+              <button
+                type="button"
+                onClick={() => setTag(null)}
+                className="flex items-center gap-1.5 rounded-lg bg-success-bg px-2.5 py-1 text-xs font-medium text-success"
+              >
+                #{tag} <LuX />
+              </button>
+            )}
+          </div>
+
+          <ol>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {shown.map((d, i) => {
+                const up = voted.includes(d.id);
+                return (
+                  <motion.li
+                    key={d.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3, ease: ease.out }}
+                    className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-bg-grey sm:gap-4"
+                  >
+                    <span className="w-5 pt-0.5 text-right text-sm font-semibold text-text-muted tabular-nums">{i + 1}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium leading-snug text-text-primary [text-wrap:pretty]">{d.title}</p>
+                      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-text-muted">
+                        <span className="rounded-md bg-primary-light px-2 py-0.5 font-medium text-primary">#{d.tag}</span>
+                        <span className="flex items-center gap-1.5">
+                          <PeepAvatar seed={d.author} size={18} /> {d.author}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <LuMessageCircle /> {d.replies}
+                        </span>
+                        {d.rising && (
+                          <span className="flex items-center gap-1 font-medium text-success">
+                            <LuTrendingUp /> Rising
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={up}
+                      aria-label={`Upvote: ${d.title}`}
+                      onClick={() => vote(d.id)}
+                      className={`flex w-12 shrink-0 flex-col items-center rounded-xl py-1.5 text-xs font-semibold tabular-nums ring-1 transition ${
+                        up ? "bg-primary text-white ring-primary" : "bg-white text-text-secondary ring-lightborder hover:text-primary"
+                      }`}
+                    >
+                      <motion.span animate={{ y: up ? [0, -4, 0] : 0 }} transition={{ duration: 0.3 }} className="flex">
+                        <LuArrowBigUp className={`text-base ${up ? "fill-current" : ""}`} />
+                      </motion.span>
+                      {d.votes + (up ? 1 : 0)}
+                    </button>
+                  </motion.li>
+                );
+              })}
+            </AnimatePresence>
+          </ol>
+
+          {shown.length === 0 && (
+            <div className="flex flex-col items-center py-8 text-center">
+              <Owl size={80} />
+              <p className="mt-2 text-sm font-medium text-text-primary">No threads on #{tag} yet</p>
+              <p className="mt-1 text-xs text-text-muted">Be the first to start one.</p>
+            </div>
+          )}
+        </section>
+
+        {/* Rising helpers */}
+        <aside className="self-start rounded-[22px] bg-white p-5 ring-1 ring-lightborder lg:sticky lg:top-0">
+          <h2 className="text-sm font-semibold text-text-primary">Most helpful this week</h2>
+          <ol className="mt-4 space-y-4">
+            {topContributors.map((p, i) => (
+              <li key={p.name} className="flex items-center gap-3">
+                <div className="relative">
+                  <PeepAvatar seed={p.name} size={40} />
+                  <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black-primary text-[10px] font-semibold text-white ring-2 ring-white">
+                    {i + 1}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-text-primary">{p.name}</p>
+                  <p className="text-xs text-text-muted">{Math.round(p.xp / 20)} answers marked helpful</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
-    </div>
+    </Page>
   );
 };
 
