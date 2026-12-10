@@ -56,7 +56,7 @@ const LiveNow = () => {
         across {totals.live} courses in {liveCountries} countries
       </p>
 
-      <div className="pointer-events-none relative mt-auto pt-24">
+      <div className="pointer-events-none relative mt-auto max-w-[calc(100%-176px)] pt-24">
         <div className="flex">
           {liveSeeds.map((seed) => (
             <PeepAvatar

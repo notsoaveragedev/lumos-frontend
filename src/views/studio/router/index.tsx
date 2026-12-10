@@ -1,6 +1,5 @@
 import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
-import ComingSoon from "../../../components/console/ComingSoon";
 
 const StudioLayout = lazy(() => import("../StudioLayout"));
 const Overview = lazy(() => import("../Overview"));
@@ -12,9 +11,9 @@ const Questions = lazy(() => import("../questions/Questions"));
 const Announcements = lazy(() => import("../announcements/Announcements"));
 const Approvals = lazy(() => import("../approvals/Approvals"));
 const Earnings = lazy(() => import("../earnings/Earnings"));
+const Reviews = lazy(() => import("../reviews/Reviews"));
+const Settings = lazy(() => import("../settings/Settings"));
 const NotFound = lazy(() => import("../NotFound"));
-
-const upcoming = ["approvals", "earnings", "reviews", "settings"];
 
 const studioRoutes: RouteObject[] = [
   {
@@ -32,10 +31,8 @@ const studioRoutes: RouteObject[] = [
           { path: "announcements", element: <Announcements /> },
           { path: "approvals", element: <Approvals /> },
           { path: "earnings", element: <Earnings /> },
-          ...upcoming.map((path) => ({
-            path,
-            element: <ComingSoon backTo="/studio" />,
-          })),
+          { path: "reviews", element: <Reviews /> },
+          { path: "settings", element: <Settings /> },
         ],
       },
       { path: "*", element: <NotFound /> },
