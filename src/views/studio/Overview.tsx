@@ -7,7 +7,15 @@ import RevenueChart from "./components/RevenueChart";
 import Funnel from "./components/Funnel";
 import CourseTable from "./components/CourseTable";
 import QuestionsPreview from "./components/QuestionsPreview";
-import { teacher, today } from "./data";
+import Owl from "../../components/fx/Owl";
+import RotatingText from "../../components/fx/RotatingText";
+import { monthToDate, teacher, today, totals } from "./data";
+
+const headlines = [
+  `${today.length} things need you today.`,
+  `December is up ${monthToDate.growth}% on November.`,
+  `${totals.students.toLocaleString("en-US")} people are learning from you.`,
+];
 
 const greeting = () => {
   const hour = new Date().getHours();
@@ -35,12 +43,17 @@ const Overview = () => (
                 day: "numeric",
               })}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text-primary sm:text-[32px] sm:leading-tight">
-              {greeting()}, {teacher.name.split(" ")[0]}.
-              <span className="block text-text-muted">
-                {today.length} things need you today.
-              </span>
-            </h1>
+            <div className="flex items-end justify-between gap-4">
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text-primary sm:text-[32px] sm:leading-tight">
+                {greeting()}, {teacher.name.split(" ")[0]}.
+                <RotatingText
+                  items={headlines}
+                  interval={5}
+                  className="text-text-muted"
+                />
+              </h1>
+              <Owl size={72} className="hidden shrink-0 sm:block" />
+            </div>
           </motion.div>
           <div className="mt-6">
             <TodayCards />

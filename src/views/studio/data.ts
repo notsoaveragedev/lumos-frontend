@@ -1,3 +1,4 @@
+import type { Arc, Marker } from "cobe";
 import f2 from "../../assets/images/avatars/f2.jpg";
 import f4 from "../../assets/images/avatars/f4.jpg";
 import m1 from "../../assets/images/avatars/m1.jpg";
@@ -355,3 +356,26 @@ export const questions = [
 ];
 
 export const liveSeeds = ["Ada", "Marco", "Nadia", "Kofi"];
+
+const learnerCities: [number, number][] = [
+  [51.51, -0.13],
+  [19.08, 72.88],
+  [40.71, -74.01],
+  [-23.55, -46.63],
+  [35.68, 139.65],
+  [52.52, 13.4],
+  [6.52, 3.38],
+  [-33.87, 151.21],
+  [1.35, 103.82],
+];
+
+export const liveMarkers: Marker[] = learnerCities.map((location) => ({
+  location,
+  size: 0.06,
+}));
+
+export const liveArcs: Arc[] = learnerCities
+  .slice(1, 7)
+  .map((to) => ({ from: learnerCities[0], to }));
+
+export const liveCountries = 23;

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LuArrowRight, LuPlus } from "react-icons/lu";
+import Owl from "../../../components/fx/Owl";
 import LumenRays from "../../../components/fx/LumenRays";
 import { ease } from "../../../lib/motion";
 import LivePreview from "./LivePreview";
@@ -92,7 +93,10 @@ const Submitted = ({
             delay: 0.15,
           }}
         >
-          <LivePreview draft={draft} caption={false} />
+          <div className="relative">
+            <Owl size={72} className="absolute -top-14 right-6 z-10" />
+            <LivePreview draft={draft} caption={false} />
+          </div>
         </motion.div>
       </div>
     </motion.section>

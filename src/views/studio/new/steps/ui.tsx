@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { LuCheck } from "react-icons/lu";
 
 export const input =
-  "w-full rounded-xl bg-white px-4 text-text-primary ring-1 ring-lightborder outline-none transition placeholder:text-text-muted focus:ring-2 focus:ring-primary/50";
+  "w-full rounded-xl bg-white px-4 text-text-primary ring-1 ring-border/70 outline-none transition placeholder:text-text-muted hover:ring-border-dark/70 focus:ring-primary/60 focus:shadow-[0_0_0_4px_rgba(107,102,222,0.12)]";
 
 export const StepHeader = ({
   title,

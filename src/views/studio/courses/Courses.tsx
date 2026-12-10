@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import Owl from "../../../components/fx/Owl";
 import {
   AnimatePresence,
   MotionConfig,
@@ -125,8 +126,9 @@ const Courses = () => {
         </AnimatePresence>
 
         {matches.length === 0 && (
-          <div className="mt-6 rounded-[22px] bg-white p-10 text-center ring-1 ring-lightborder">
-            <p className="text-sm font-semibold text-text-primary">
+          <div className="mt-6 flex flex-col items-center rounded-[22px] bg-white p-10 text-center ring-1 ring-lightborder">
+            <Owl size={84} />
+            <p className="mt-4 text-sm font-semibold text-text-primary">
               No courses match "{query}"
             </p>
             <p className="mt-1 text-sm text-text-secondary">

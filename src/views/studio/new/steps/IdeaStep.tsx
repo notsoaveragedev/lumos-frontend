@@ -4,6 +4,7 @@ import { Counter, FieldBlock, Hint, StepHeader, input } from "./ui";
 
 const IdeaStep = ({ draft, update, onFocusField }: StepProps) => {
   const checks = titleChecks(draft.title);
+  const over = draft.title.length > 60;
 
   return (
     <div className="grid gap-7">
@@ -17,18 +18,29 @@ const IdeaStep = ({ draft, update, onFocusField }: StepProps) => {
         htmlFor="title"
         aside={<Counter value={draft.title.length} max={60} />}
       >
-        <input
-          id="title"
-          value={draft.title}
-          maxLength={80}
-          autoFocus
-          placeholder="Typography for Product Designers"
-          onFocus={() => onFocusField("title")}
-          onBlur={() => onFocusField()}
-          onChange={(e) => update({ title: e.target.value })}
-          className={`${input} h-14 text-lg font-medium`}
-        />
-        <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+        <div className="relative">
+          <input
+            id="title"
+            value={draft.title}
+            maxLength={80}
+            autoFocus
+            autoComplete="off"
+            placeholder="Typography for Product Designers"
+            onFocus={() => onFocusField("title")}
+            onBlur={() => onFocusField()}
+            onChange={(e) => update({ title: e.target.value })}
+            className="peer h-14 w-full bg-transparent text-xl font-semibold tracking-tight text-text-primary outline-none placeholder:font-medium placeholder:text-text-muted/50 focus-visible:outline-none sm:text-[28px]"
+          />
+          <span className="absolute inset-x-0 bottom-0 h-px bg-border" />
+          <motion.span
+            className={`absolute bottom-0 left-0 h-0.5 w-full origin-left rounded-full ${over ? "bg-error" : "bg-primary"}`}
+            initial={false}
+            animate={{ scaleX: Math.min(draft.title.length / 60, 1) }}
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
+          />
+          <span className="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 rounded-full bg-primary/30 transition-transform duration-500 peer-focus:scale-x-100" />
+        </div>
+        <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
           {checks.map((c) => (
             <Hint key={c.label} ok={c.ok}>
               {c.label}

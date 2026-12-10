@@ -24,21 +24,23 @@ const Spot = ({
   on,
   children,
   className = "",
+  edge = "-left-5 rounded-r-full",
 }: {
   on: boolean;
   children: ReactNode;
   className?: string;
+  edge?: string;
 }) => (
   <div className={`relative ${className}`}>
     <AnimatePresence>
       {on && (
         <motion.span
           layoutId="preview-spot"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          initial={{ opacity: 0, scaleY: 0.4 }}
+          animate={{ opacity: 1, scaleY: 1 }}
+          exit={{ opacity: 0, scaleY: 0.4 }}
           transition={{ type: "spring", stiffness: 320, damping: 30 }}
-          className="pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-lg bg-primary-light/70 ring-1 ring-primary/40"
+          className={`pointer-events-none absolute inset-y-0.5 z-10 w-[3px] bg-primary shadow-[0_0_12px_rgba(107,102,222,0.6)] ${edge}`}
         />
       )}
     </AnimatePresence>
@@ -71,7 +73,7 @@ const LivePreview = ({ draft, field, caption = true }: LivePreviewProps) => {
 
       <Tilt max={3}>
         <article className="overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5 shadow-[0_30px_70px_-30px_rgba(107,102,222,0.6)]">
-          <Spot on={field === "cover"}>
+          <Spot on={field === "cover"} edge="left-0 rounded-r-full">
             <div className="relative aspect-[16/9] overflow-hidden bg-primary">
               <AnimatePresence mode="popLayout" initial={false}>
                 {draft.cover ? (
@@ -204,7 +206,7 @@ const LivePreview = ({ draft, field, caption = true }: LivePreviewProps) => {
                     : "No lessons yet"}
                 </p>
               </Spot>
-              <Spot on={field === "price"}>
+              <Spot on={field === "price"} edge="-right-5 rounded-l-full">
                 <motion.p
                   key={draft.price}
                   initial={{ y: 6, opacity: 0.4 }}
