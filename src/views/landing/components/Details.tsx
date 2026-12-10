@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import GlowCard from "./GlowCard";
+import GlowCard from "../../../components/fx/GlowCard";
 import Leaderboard from "../../dashboard/components/Leaderboard";
 import TopSkills from "../../dashboard/components/TopSkills";
 import NotificationsDropdown from "../../../components/NotificationsDropdown";

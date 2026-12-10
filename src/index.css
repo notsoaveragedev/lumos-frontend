@@ -110,3 +110,21 @@
     scroll-behavior: smooth;
   }
 }
+
+/* Hides the scrollbar but keeps scrolling. */
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Timer bars that fill left to right (used by autoplaying carousels). */
+@keyframes lumos-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
