@@ -14,7 +14,14 @@ const MainLayout = () => {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const isNoPadding = ["/inbox", "/community", "/settings", "/checkout", "/courses/", "/lesson/watch"].some((path) => location.pathname.includes(path));
+  const isNoPadding = [
+    "/inbox",
+    "/community",
+    "/settings",
+    "/checkout",
+    "/courses/",
+    "/lesson/watch",
+  ].some((path) => location.pathname.includes(path));
 
   const handleOnboardingSave = () => {
     localStorage.setItem(ONBOARDED_KEY, "true");
@@ -53,7 +60,9 @@ const MainLayout = () => {
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Navbar onMenuClick={() => setMenuOpen(true)} />
 
-          <main className={`flex-1 overflow-y-auto ${isNoPadding ? "" : "p-4 sm:p-6"}`}>
+          <main
+            className={`flex-1 overflow-y-auto ${isNoPadding ? "" : "p-4 sm:p-6"}`}
+          >
             <Outlet />
           </main>
         </div>

@@ -1,19 +1,15 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { LuCheck, LuPin } from "react-icons/lu";
 import Owl from "../../../components/fx/Owl";
 import PeepAvatar from "../../../components/fx/PeepAvatar";
 import ProgressRing from "../../../components/fx/ProgressRing";
 import { questions, type Question } from "../data";
+import { studio, useStudio } from "../store";
 import Thread, { type Answer } from "./Thread";
 
 type Tab = "waiting" | "answered";
-
-const initial = Object.fromEntries(
-  questions
-    .filter((q) => q.answer)
-    .map((q) => [q.id, { text: q.answer!, pinned: !!q.pinned }]),
-) as Record<number, Answer>;
 
 const urgency = (hours: number) =>
   hours >= 12
@@ -23,10 +19,25 @@ const urgency = (hours: number) =>
       : "stroke-primary";
 
 const Questions = () => {
-  const [answers, setAnswers] = useState(initial);
-  const [tab, setTab] = useState<Tab>("waiting");
-  const [openId, setOpenId] = useState<number | undefined>(4);
-  const [mobileThread, setMobileThread] = useState(false);
+  const { answers } = useStudio();
+  const location = useLocation();
+  const linked = (): number | undefined => location.state?.question;
+  const [tab, setTab] = useState<Tab>(() => {
+    const id = linked();
+    return id && answers[id] ? "answered" : "waiting";
+  });
+  const [openId, setOpenId] = useState<number | undefined>(linked() ?? 4);
+  const [mobileThread, setMobileThread] = useState(linked() !== undefined);
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    const id = linked();
+    if (id) {
+      setOpenId(id);
+      setMobileThread(true);
+      setTab(answers[id] ? "answered" : "waiting");
+    }
+  }
 
   const waiting = questions
     .filter((q) => !answers[q.id])
@@ -48,10 +59,7 @@ const Questions = () => {
   };
 
   const send = (ids: number[], answer: Answer) => {
-    setAnswers((prev) => ({
-      ...prev,
-      ...Object.fromEntries(ids.map((id) => [id, answer])),
-    }));
+    studio.answer(ids, answer);
     const next = waiting.find((q) => !ids.includes(q.id));
     setTimeout(() => setOpenId(next?.id), 1400);
   };

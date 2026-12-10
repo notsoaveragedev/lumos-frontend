@@ -1,14 +1,21 @@
 import type { IconType } from "react-icons";
-import { LuBookmark, LuFlame, LuPlay, LuSettings, LuShoppingBag } from "react-icons/lu";
+import {
+  LuBookmark,
+  LuFlame,
+  LuPlay,
+  LuSettings,
+  LuShoppingBag,
+} from "react-icons/lu";
 import { friends, navItems } from "../navItems";
 
 export interface SearchItem {
-  group: "Pages" | "Courses" | "People";
+  group: string;
   label: string;
   hint?: string;
   path: string;
   icon?: IconType;
   avatar?: string;
+  state?: Record<string, string>;
 }
 
 const courses = [
@@ -20,10 +27,30 @@ const courses = [
 ];
 
 export const searchItems: SearchItem[] = [
-  ...navItems.map((n) => ({ group: "Pages" as const, label: n.label, path: n.path, icon: n.icon })),
-  { group: "Pages", label: "Trending posts", path: "/community/trending", icon: LuFlame },
-  { group: "Pages", label: "Saved posts", path: "/community/saved", icon: LuBookmark },
-  { group: "Pages", label: "Browse courses", path: "/courses", icon: LuShoppingBag },
+  ...navItems.map((n) => ({
+    group: "Pages" as const,
+    label: n.label,
+    path: n.path,
+    icon: n.icon,
+  })),
+  {
+    group: "Pages",
+    label: "Trending posts",
+    path: "/community/trending",
+    icon: LuFlame,
+  },
+  {
+    group: "Pages",
+    label: "Saved posts",
+    path: "/community/saved",
+    icon: LuBookmark,
+  },
+  {
+    group: "Pages",
+    label: "Browse courses",
+    path: "/courses",
+    icon: LuShoppingBag,
+  },
   { group: "Pages", label: "Settings", path: "/settings", icon: LuSettings },
   ...courses.map((c) => ({
     group: "Courses" as const,
@@ -41,8 +68,10 @@ export const searchItems: SearchItem[] = [
   })),
 ];
 
-export const filterItems = (query: string) => {
+export const filterItems = (query: string, items = searchItems) => {
   const q = query.trim().toLowerCase();
-  if (!q) return searchItems;
-  return searchItems.filter((i) => `${i.label} ${i.hint ?? ""}`.toLowerCase().includes(q));
+  if (!q) return items;
+  return items.filter((i) =>
+    `${i.label} ${i.hint ?? ""}`.toLowerCase().includes(q),
+  );
 };

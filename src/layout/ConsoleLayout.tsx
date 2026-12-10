@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LuArrowLeftRight, LuBell, LuMenu } from "react-icons/lu";
+import { LuArrowLeftRight, LuMenu } from "react-icons/lu";
 import ConsoleSidebar, {
   type ConsoleNavSection,
 } from "../components/console/ConsoleSidebar";
@@ -13,6 +13,9 @@ interface ConsoleLayoutProps {
   user: { name: string; role: string; avatar: string };
   switchTo: { label: string; path: string };
   crumbs?: { label: string; path: string }[];
+  search?: ReactNode;
+  bell?: ReactNode;
+  fallback?: ReactNode;
 }
 
 const ConsoleLayout = ({
@@ -22,6 +25,9 @@ const ConsoleLayout = ({
   user,
   switchTo,
   crumbs = [],
+  search,
+  bell,
+  fallback,
 }: ConsoleLayoutProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
@@ -70,7 +76,7 @@ const ConsoleLayout = ({
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b border-lightborder bg-white/85 px-4 backdrop-blur-md sm:px-6">
+        <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-lightborder bg-white/85 px-4 backdrop-blur-md sm:px-6">
           <button
             type="button"
             aria-label="Open menu"
@@ -88,6 +94,7 @@ const ConsoleLayout = ({
               </span>
             )}
           </p>
+          {search}
 
           <Link
             to={switchTo.path}
@@ -97,14 +104,7 @@ const ConsoleLayout = ({
             <LuArrowLeftRight size={15} />
             <span className="hidden sm:inline">{switchTo.label}</span>
           </Link>
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl text-text-secondary transition-colors hover:bg-bg-grey hover:text-black-primary"
-          >
-            <LuBell size={19} />
-            <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-error ring-2 ring-white" />
-          </button>
+          {bell}
           <span className="flex items-center gap-2.5 pl-1">
             <img
               src={user.avatar}
@@ -123,7 +123,9 @@ const ConsoleLayout = ({
         </header>
 
         <main className="flex-1 overflow-y-auto">
-          <Outlet />
+          <Suspense fallback={fallback}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

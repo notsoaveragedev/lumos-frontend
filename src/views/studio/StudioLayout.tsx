@@ -13,10 +13,14 @@ import {
 } from "react-icons/lu";
 import ConsoleLayout from "../../layout/ConsoleLayout";
 import type { ConsoleNavSection } from "../../components/console/ConsoleSidebar";
-import { teacher, waitingQuestions } from "./data";
+import { teacher } from "./data";
+import StudioBell from "./components/StudioBell";
+import StudioSearch from "./components/StudioSearch";
+import StudioSkeleton from "./components/StudioSkeleton";
+import { useStudio, waitingCount } from "./store";
 import { money, nextPayout } from "./earnings/data";
 
-const sections: ConsoleNavSection[] = [
+const nav = (waiting: number, approvals: number): ConsoleNavSection[] => [
   {
     label: "Teaching",
     items: [
@@ -32,7 +36,7 @@ const sections: ConsoleNavSection[] = [
         label: "Questions",
         path: "/studio/questions",
         icon: LuMessageCircleQuestion,
-        badge: waitingQuestions,
+        badge: waiting,
       },
       {
         label: "Announcements",
@@ -48,7 +52,7 @@ const sections: ConsoleNavSection[] = [
         label: "Approvals",
         path: "/studio/approvals",
         icon: LuBadgeCheck,
-        badge: 1,
+        badge: approvals,
       },
       { label: "Earnings", path: "/studio/earnings", icon: LuWallet },
       { label: "Reviews", path: "/studio/reviews", icon: LuStar },
@@ -80,15 +84,23 @@ const footer = (
   </div>
 );
 
-const StudioLayout = () => (
-  <ConsoleLayout
-    area="Studio"
-    sections={sections}
-    sidebarFooter={footer}
-    user={teacher}
-    crumbs={[{ label: "New course", path: "/studio/new" }]}
-    switchTo={{ label: "Learner view", path: "/dashboard" }}
-  />
-);
+const StudioLayout = () => {
+  const state = useStudio();
+  const sections = nav(waitingCount(state), state.typographyStage ? 0 : 1);
+
+  return (
+    <ConsoleLayout
+      area="Studio"
+      sections={sections}
+      search={<StudioSearch sections={sections} />}
+      bell={<StudioBell />}
+      fallback={<StudioSkeleton />}
+      sidebarFooter={footer}
+      user={teacher}
+      crumbs={[{ label: "New course", path: "/studio/new" }]}
+      switchTo={{ label: "Learner view", path: "/dashboard" }}
+    />
+  );
+};
 
 export default StudioLayout;

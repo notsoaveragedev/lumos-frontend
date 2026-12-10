@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   LuBell,
@@ -42,7 +43,16 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]["id"];
 
 const Settings = () => {
-  const [section, setSection] = useState<SectionId>("profile");
+  const location = useLocation();
+  const linked = (): SectionId | undefined =>
+    SECTIONS.find((s) => s.id === location.state?.tab)?.id;
+  const [section, setSection] = useState<SectionId>(linked() ?? "profile");
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    const tab = linked();
+    if (tab) setSection(tab);
+  }
   const [prefs, setPrefs] = useState(initialPrefs);
   const [saved, setSaved] = useState(initialPrefs);
   const [justSaved, setJustSaved] = useState(false);

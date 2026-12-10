@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { studio, useStudio } from "../store";
 import { Link } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { LuCheck, LuShieldCheck, LuTimer } from "react-icons/lu";
@@ -134,8 +134,8 @@ const ReviewRow = ({
 };
 
 const Approvals = () => {
-  const [resubmitted, setResubmitted] = useState(false);
-  const [typographyStage, setTypographyStage] = useState(1);
+  const { typographyStage } = useStudio();
+  const resubmitted = typographyStage > 0;
 
   const queue: (Submission & { running?: boolean })[] = [
     ...(resubmitted
@@ -151,11 +151,6 @@ const Approvals = () => {
       : []),
     ...inReview,
   ];
-
-  const resubmit = () => {
-    setResubmitted(true);
-    setTimeout(() => setTypographyStage(2), 3000);
-  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -191,7 +186,7 @@ const Approvals = () => {
                     transition: { duration: 0.45 },
                   }}
                 >
-                  <FixCard onResubmit={resubmit} />
+                  <FixCard onResubmit={studio.resubmit} />
                 </motion.div>
               )}
             </AnimatePresence>

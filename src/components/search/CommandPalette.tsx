@@ -3,11 +3,16 @@ import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { LuCornerDownLeft, LuSearch } from "react-icons/lu";
-import { filterItems } from "./searchItems";
+import { filterItems, type SearchItem } from "./searchItems";
 
-interface CommandPaletteProps {
-  open: boolean;
+interface PaletteProps {
   onClose: () => void;
+  items?: SearchItem[];
+  placeholder?: string;
+}
+
+interface CommandPaletteProps extends PaletteProps {
+  open: boolean;
 }
 
 const Kbd = ({ children }: { children: React.ReactNode }) => (
@@ -17,21 +22,27 @@ const Kbd = ({ children }: { children: React.ReactNode }) => (
 );
 
 // The panel content; it mounts fresh on every open so the query resets.
-const Palette = ({ onClose }: { onClose: () => void }) => {
+const Palette = ({
+  onClose,
+  items,
+  placeholder = "Search pages, courses and people",
+}: PaletteProps) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
-  const results = filterItems(query);
+  const results = filterItems(query, items);
 
   useEffect(() => {
-    listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
+    listRef.current
+      ?.querySelector(`[data-index="${active}"]`)
+      ?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   const go = (index: number) => {
     const item = results[index];
     if (!item) return;
-    navigate(item.path);
+    navigate(item.path, { state: item.state });
     onClose();
   };
 
@@ -69,7 +80,7 @@ const Palette = ({ onClose }: { onClose: () => void }) => {
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          placeholder="Search pages, courses and people"
+          placeholder={placeholder}
           className="h-14 flex-1 bg-transparent text-sm text-text-primary outline-none placeholder:text-text-muted"
         />
         <Kbd>Esc</Kbd>
@@ -78,7 +89,8 @@ const Palette = ({ onClose }: { onClose: () => void }) => {
       <div ref={listRef} className="max-h-[360px] overflow-y-auto p-2">
         {results.length === 0 && (
           <p className="px-3 py-10 text-center text-sm text-text-muted">
-            No results for <span className="font-medium text-text-primary">"{query}"</span>
+            No results for{" "}
+            <span className="font-medium text-text-primary">"{query}"</span>
           </p>
         )}
 
@@ -98,22 +110,34 @@ const Palette = ({ onClose }: { onClose: () => void }) => {
                 onMouseMove={() => setActive(i)}
                 onClick={() => go(i)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
-                  active === i ? "bg-primary-light text-primary" : "text-text-primary"
+                  active === i
+                    ? "bg-primary-light text-primary"
+                    : "text-text-primary"
                 }`}
               >
                 {item.avatar ? (
-                  <img src={item.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                  <img
+                    src={item.avatar}
+                    alt=""
+                    className="h-7 w-7 rounded-full object-cover"
+                  />
                 ) : (
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-                      active === i ? "bg-white text-primary" : "bg-bg-grey text-text-secondary"
+                      active === i
+                        ? "bg-white text-primary"
+                        : "bg-bg-grey text-text-secondary"
                     }`}
                   >
                     {Icon && <Icon className="text-sm" />}
                   </span>
                 )}
-                <span className="flex-1 truncate font-medium">{item.label}</span>
-                {item.hint && <span className="text-xs text-text-muted">{item.hint}</span>}
+                <span className="flex-1 truncate font-medium">
+                  {item.label}
+                </span>
+                {item.hint && (
+                  <span className="text-xs text-text-muted">{item.hint}</span>
+                )}
                 {active === i && <LuCornerDownLeft className="text-sm" />}
               </button>
             </div>
@@ -122,26 +146,34 @@ const Palette = ({ onClose }: { onClose: () => void }) => {
       </div>
 
       <div className="flex items-center gap-4 border-t border-lightborder bg-bg-secondary px-4 py-2.5 text-[11px] text-text-muted">
-        <span className="flex items-center gap-1.5"><Kbd>↑</Kbd><Kbd>↓</Kbd> to move</span>
-        <span className="flex items-center gap-1.5"><Kbd>Enter</Kbd> to open</span>
+        <span className="flex items-center gap-1.5">
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd> to move
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Kbd>Enter</Kbd> to open
+        </span>
       </div>
     </motion.div>
   );
 };
 
-const CommandPalette = ({ open, onClose }: CommandPaletteProps) =>
+const CommandPalette = ({ open, ...props }: CommandPaletteProps) =>
   createPortal(
     <AnimatePresence>
       {open && (
-        <div key="palette" className="fixed inset-0 z-[1000] flex items-start justify-center px-4 pt-[12vh]">
+        <div
+          key="palette"
+          className="fixed inset-0 z-[1000] flex items-start justify-center px-4 pt-[12vh]"
+        >
           <motion.div
             className="absolute inset-0 bg-black-primary/30 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={onClose}
+            onClick={props.onClose}
           />
-          <Palette onClose={onClose} />
+          <Palette {...props} />
         </div>
       )}
     </AnimatePresence>,

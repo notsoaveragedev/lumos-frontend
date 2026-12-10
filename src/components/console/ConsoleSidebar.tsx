@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import type { IconType } from "react-icons";
 import Logo from "../Logo";
 
@@ -83,17 +83,28 @@ const ConsoleSidebar = ({
                           )}
                           <Icon size={18} className="relative" />
                           <span className="relative flex-1">{label}</span>
-                          {badge ? (
-                            <span
-                              className={`relative rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-                                isActive
-                                  ? "bg-white text-primary"
-                                  : "bg-white/10 text-white"
-                              }`}
-                            >
-                              {badge}
-                            </span>
-                          ) : null}
+                          <AnimatePresence initial={false} mode="popLayout">
+                            {badge ? (
+                              <motion.span
+                                key={badge}
+                                initial={{ scale: 0.4, opacity: 0 }}
+                                animate={{ scale: 1, opacity: 1 }}
+                                exit={{ scale: 0.4, opacity: 0 }}
+                                transition={{
+                                  type: "spring",
+                                  bounce: 0.5,
+                                  duration: 0.4,
+                                }}
+                                className={`relative rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                                  isActive
+                                    ? "bg-white text-primary"
+                                    : "bg-white/10 text-white"
+                                }`}
+                              >
+                                {badge}
+                              </motion.span>
+                            ) : null}
+                          </AnimatePresence>
                         </span>
                       )}
                     </NavLink>

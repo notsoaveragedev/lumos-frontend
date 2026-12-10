@@ -445,8 +445,6 @@ export const questions: Question[] = [
   },
 ];
 
-export const waitingQuestions = questions.filter((q) => !q.answer).length;
-
 export const liveSeeds = ["Ada", "Marco", "Nadia", "Kofi"];
 
 const learnerCities: [number, number][] = [

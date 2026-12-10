@@ -11,9 +11,22 @@ import { ease } from "../lib/motion";
 const focusGlow = "0 0 0 4px rgba(107,102,222,0.12)";
 const authTheme: ThemeConfig = {
   components: {
-    Input: { controlHeight: 46, borderRadius: 12, activeShadow: focusGlow, paddingInline: 14 },
-    Select: { controlHeight: 46, borderRadius: 12, activeOutlineColor: "rgba(107,102,222,0.12)" },
-    DatePicker: { controlHeight: 46, borderRadius: 12, activeShadow: focusGlow },
+    Input: {
+      controlHeight: 46,
+      borderRadius: 12,
+      activeShadow: focusGlow,
+      paddingInline: 14,
+    },
+    Select: {
+      controlHeight: 46,
+      borderRadius: 12,
+      activeOutlineColor: "rgba(107,102,222,0.12)",
+    },
+    DatePicker: {
+      controlHeight: 46,
+      borderRadius: 12,
+      activeShadow: focusGlow,
+    },
     Button: {
       controlHeight: 46,
       borderRadius: 12,
@@ -42,16 +55,26 @@ const AuthLayout = () => {
         <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
           {/* Compact lit header on small screens */}
           <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-primary to-[#8a86e8] px-6 pb-10 pt-6 lg:hidden">
-            <LumenRays tone="light" className="left-1/2 top-0 h-[220px] w-[520px] -translate-x-1/2" spread={60} intensity={0.8} />
+            <LumenRays
+              tone="light"
+              className="left-1/2 top-0 h-[220px] w-[520px] -translate-x-1/2"
+              spread={60}
+              intensity={0.8}
+            />
             <div className="relative flex items-center justify-between">
               <Link to="/" aria-label="Lumos home">
                 <Logo tone="light" iconSize={26} />
               </Link>
-              <Link to="/" className="text-xs font-medium text-white/80 transition-colors hover:text-white">
+              <Link
+                to="/"
+                className="text-xs font-medium text-white/80 transition-colors hover:text-white"
+              >
                 Back to home
               </Link>
             </div>
-            <p className="relative mt-6 text-sm font-medium text-white/80">Learning that lights up.</p>
+            <p className="relative mt-6 text-sm font-medium text-white/80">
+              Learning that lights up.
+            </p>
           </div>
 
           <Link

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   LuCheck,
@@ -28,7 +29,14 @@ import {
 const Students = () => {
   const [segment, setSegment] = useState<Segment>("all");
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<Student>();
+  const location = useLocation();
+  const linked = () => students.find((s) => s.id === location.state?.student);
+  const [open, setOpen] = useState<Student | undefined>(linked);
+  const [seenKey, setSeenKey] = useState(location.key);
+  if (seenKey !== location.key) {
+    setSeenKey(location.key);
+    if (linked()) setOpen(linked());
+  }
   const [nudged, setNudged] = useState<Set<string>>(new Set());
 
   const nudge = (list: Student[]) =>
