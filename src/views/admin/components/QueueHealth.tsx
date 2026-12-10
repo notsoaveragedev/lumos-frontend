@@ -3,8 +3,10 @@ import { motion } from "framer-motion";
 import { LuArrowRight } from "react-icons/lu";
 import ProgressRing from "../../../components/fx/ProgressRing";
 import { SLA_HOURS, queue, team } from "../data";
+import { takenByMe, useAdmin } from "../store";
 
-const QueueHealth = ({ taken }: { taken: number }) => {
+const QueueHealth = () => {
+  const taken = takenByMe(useAdmin());
   const loads = team.map((t) => ({ ...t, load: t.load + (t.you ? taken : 0) }));
   const oldest = [...queue].sort((a, b) => b.waited - a.waited)[0];
   const left = SLA_HOURS - oldest.waited;

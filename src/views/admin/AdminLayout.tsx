@@ -9,12 +9,14 @@ import {
 import type { ConsoleNavSection } from "../../components/console/ConsoleSidebar";
 import ConsoleLayout from "../../layout/ConsoleLayout";
 import StudioSkeleton from "../studio/components/StudioSkeleton";
-import { admin, decisions, queue } from "./data";
+import { admin, decisions } from "./data";
+import { applications } from "./instructors/data";
+import { openQueue, pendingApplications, useAdmin } from "./store";
 
 const count = (kind: (typeof decisions)[number]["kind"]) =>
   decisions.find((d) => d.kind === kind)?.count;
 
-const sections: ConsoleNavSection[] = [
+const nav = (open: number, apps: number): ConsoleNavSection[] => [
   {
     label: "Platform",
     items: [
@@ -23,13 +25,13 @@ const sections: ConsoleNavSection[] = [
         label: "Review queue",
         path: "/admin/queue",
         icon: LuBadgeCheck,
-        badge: queue.length,
+        badge: open,
       },
       {
         label: "Instructors",
         path: "/admin/instructors",
         icon: LuUsers,
-        badge: count("instructors"),
+        badge: apps,
       },
       {
         label: "Reports",
@@ -53,14 +55,20 @@ const sections: ConsoleNavSection[] = [
   },
 ];
 
-const AdminLayout = () => (
-  <ConsoleLayout
-    area="Admin"
-    sections={sections}
-    user={admin}
-    switchTo={{ label: "Learner view", path: "/dashboard" }}
-    fallback={<StudioSkeleton />}
-  />
-);
+const AdminLayout = () => {
+  const state = useAdmin();
+  return (
+    <ConsoleLayout
+      area="Admin"
+      sections={nav(
+        openQueue(state).length,
+        pendingApplications(state, applications.length),
+      )}
+      user={admin}
+      switchTo={{ label: "Learner view", path: "/dashboard" }}
+      fallback={<StudioSkeleton />}
+    />
+  );
+};
 
 export default AdminLayout;

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
 import Owl from "../../components/fx/Owl";
 import RotatingText from "../../components/fx/RotatingText";
@@ -27,8 +26,6 @@ const greeting = () => {
 };
 
 const Overview = () => {
-  const [taken, setTaken] = useState<string[]>([]);
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6">
@@ -62,7 +59,7 @@ const Overview = () => {
               <Decisions />
             </div>
           </div>
-          <QueueHealth taken={taken.length} />
+          <QueueHealth />
         </section>
 
         <Kpis />
@@ -72,10 +69,7 @@ const Overview = () => {
           <LiveActivity />
         </section>
 
-        <QueuePreview
-          taken={taken}
-          onTake={(id) => setTaken((t) => [...t, id])}
-        />
+        <QueuePreview />
       </div>
     </MotionConfig>
   );

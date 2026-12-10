@@ -3,27 +3,22 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LuCheck, LuRotateCcw, LuSparkles } from "react-icons/lu";
 import Card from "../../../components/console/Card";
 import ProgressRing from "../../../components/fx/ProgressRing";
-import { SLA_HOURS, admin, flagLabel, queue, team } from "../data";
+import { SLA_HOURS, admin, flagLabel, team } from "../data";
+import { adminStore, openQueue, useAdmin } from "../store";
 
 const ring = (left: number) =>
   left < 12 ? "stroke-error" : left < 24 ? "stroke-warning" : "stroke-primary";
 
-interface Props {
-  taken: string[];
-  onTake: (id: string) => void;
-}
-
-const QueuePreview = ({ taken, onTake }: Props) => {
-  const assigned: Record<string, string> = Object.fromEntries([
-    ...queue.filter((s) => s.reviewer).map((s) => [s.id, s.reviewer!]),
-    ...taken.map((id) => [id, admin.name]),
-  ]);
+const QueuePreview = () => {
+  const state = useAdmin();
+  const assigned = state.reviewers;
+  const open = openQueue(state);
   const mine = Object.values(assigned).filter((r) => r === admin.name).length;
 
   return (
     <Card
       title="Waiting for review"
-      subtitle={`${queue.length} courses, oldest first. ${mine} are with you.`}
+      subtitle={`${open.length} courses, oldest first. ${mine} are with you.`}
       action={
         <Link
           to="/admin/queue"
@@ -34,7 +29,7 @@ const QueuePreview = ({ taken, onTake }: Props) => {
       }
     >
       <ul className="-mx-2 grid grid-cols-[minmax(0,1fr)]">
-        {[...queue]
+        {[...open]
           .sort((a, b) => b.waited - a.waited)
           .map((s) => {
             const reviewer = team.find((t) => t.name === assigned[s.id]);
@@ -122,7 +117,7 @@ const QueuePreview = ({ taken, onTake }: Props) => {
                           key="take"
                           type="button"
                           exit={{ opacity: 0, scale: 0.9 }}
-                          onClick={() => onTake(s.id)}
+                          onClick={() => adminStore.take(s.id)}
                           className="h-8 rounded-lg bg-black-primary px-3 text-xs font-semibold text-white transition hover:bg-primary active:scale-[0.97]"
                         >
                           Take it
