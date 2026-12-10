@@ -1,17 +1,18 @@
 import { Link } from "react-router-dom";
 import { LuStar } from "react-icons/lu";
 import Card from "../../../components/console/Card";
-import { courses, statusStyle } from "../data";
+import { courses, statusStyle, totals } from "../data";
+import CourseCover from "./CourseCover";
 
 const columns = "md:grid-cols-[minmax(0,1fr)_110px_80px_120px_60px_90px]";
 
 const CourseTable = () => (
   <Card
     title="Your courses"
-    subtitle={`${courses.length} courses, ${courses.filter((c) => c.status === "live").length} live`}
+    subtitle={`Top 5 of ${courses.length} courses, ${totals.live} live`}
     action={
       <Link
-        to="/teach/courses"
+        to="/studio/courses"
         className="text-xs font-semibold text-primary hover:text-primary-hover"
       >
         Manage
@@ -30,20 +31,19 @@ const CourseTable = () => (
     </div>
 
     <ul className="space-y-1">
-      {courses.map((course) => {
+      {courses.slice(0, 5).map((course) => {
         const status = statusStyle[course.status];
         const live = course.status === "live";
         return (
           <li key={course.id}>
             <Link
-              to={`/teach/courses/${course.id}`}
+              to={`/studio/courses/${course.id}`}
               className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl p-3 transition-colors hover:bg-bg-grey ${columns}`}
             >
               <span className="flex min-w-0 items-center gap-3">
-                <img
+                <CourseCover
                   src={course.image}
-                  alt=""
-                  className="h-11 w-16 shrink-0 rounded-lg object-cover"
+                  className="h-11 w-16 shrink-0 rounded-lg"
                 />
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-medium text-text-primary">

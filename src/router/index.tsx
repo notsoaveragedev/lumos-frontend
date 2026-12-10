@@ -13,7 +13,7 @@ import settingsRoutes from "../views/settings/router";
 import communityRoutes from "../views/community/router";
 import tasksRoutes from "../views/tasks/router";
 import checkoutRoutes from "../views/checkout/router";
-import teachRoutes from "../views/teach/router";
+import studioRoutes from "../views/studio/router";
 
 const Landing = lazy(() => import("../views/landing/Landing"));
 
@@ -50,7 +50,7 @@ const router = createBrowserRouter([
           ...checkoutRoutes,
         ],
       },
-      ...teachRoutes,
+      ...studioRoutes,
       {
         path: "*",
         element: <NotFound />,

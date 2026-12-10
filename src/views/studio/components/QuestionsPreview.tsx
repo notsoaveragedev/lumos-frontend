@@ -12,7 +12,7 @@ const QuestionsPreview = () => {
       subtitle={`${waiting} waiting, you usually reply in 6 hours`}
       action={
         <Link
-          to="/teach/questions"
+          to="/studio/questions"
           className="text-xs font-semibold text-primary hover:text-primary-hover"
         >
           Open all
@@ -47,7 +47,7 @@ const QuestionsPreview = () => {
                 </p>
               ) : (
                 <Link
-                  to="/teach/questions"
+                  to="/studio/questions"
                   className="mt-auto inline-flex h-8 w-fit items-center rounded-lg bg-white px-3 ring-1 ring-lightborder text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
                 >
                   Reply

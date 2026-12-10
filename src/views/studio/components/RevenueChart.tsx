@@ -68,7 +68,7 @@ const RevenueChart = () => (
           margin={{ top: 8, right: 4, left: 4, bottom: 0 }}
         >
           <defs>
-            <linearGradient id="teach-revenue" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="studio-revenue" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#6b66de" stopOpacity={0.28} />
               <stop offset="100%" stopColor="#6b66de" stopOpacity={0} />
             </linearGradient>
@@ -97,7 +97,7 @@ const RevenueChart = () => (
             dataKey="now"
             stroke="#6b66de"
             strokeWidth={2.5}
-            fill="url(#teach-revenue)"
+            fill="url(#studio-revenue)"
             dot={false}
             activeDot={{
               r: 5,

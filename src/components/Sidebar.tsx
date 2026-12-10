@@ -113,7 +113,7 @@ const Sidebar = ({ forceActivePath, onNavigate, className = "flex" }: SidebarPro
           </Link>
 
           <div className="flex flex-col gap-0.5">
-            {renderLink("Teach on Lumos", "/teach", LuPresentation)}
+            {renderLink("Lumos Studio", "/studio", LuPresentation)}
             {renderLink("Settings", "/settings", LuSettings)}
             <button
               type="button"

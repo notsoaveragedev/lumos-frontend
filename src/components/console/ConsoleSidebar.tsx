@@ -9,6 +9,7 @@ export interface ConsoleNavItem {
   path: string;
   icon: IconType;
   badge?: number;
+  end?: boolean;
 }
 
 export interface ConsoleNavSection {
@@ -52,50 +53,52 @@ const ConsoleSidebar = ({
                 {section.label}
               </p>
               <div className="flex flex-col gap-0.5">
-                {section.items.map(({ label, path, icon: Icon, badge }) => (
-                  <NavLink
-                    key={path}
-                    to={path}
-                    end
-                    onClick={onNavigate}
-                    className="rounded-xl"
-                  >
-                    {({ isActive }) => (
-                      <span
-                        className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
-                          isActive
-                            ? "font-semibold text-white"
-                            : "font-medium text-white/55 hover:bg-white/5 hover:text-white"
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="console-active"
-                            className="absolute inset-0 rounded-xl bg-primary shadow-[0_10px_24px_-12px_rgba(107,102,222,0.9)]"
-                            transition={{
-                              type: "spring",
-                              bounce: 0.15,
-                              duration: 0.45,
-                            }}
-                          />
-                        )}
-                        <Icon size={18} className="relative" />
-                        <span className="relative flex-1">{label}</span>
-                        {badge ? (
-                          <span
-                            className={`relative rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-                              isActive
-                                ? "bg-white text-primary"
-                                : "bg-white/10 text-white"
-                            }`}
-                          >
-                            {badge}
-                          </span>
-                        ) : null}
-                      </span>
-                    )}
-                  </NavLink>
-                ))}
+                {section.items.map(
+                  ({ label, path, icon: Icon, badge, end }) => (
+                    <NavLink
+                      key={path}
+                      to={path}
+                      end={end}
+                      onClick={onNavigate}
+                      className="rounded-xl"
+                    >
+                      {({ isActive }) => (
+                        <span
+                          className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                            isActive
+                              ? "font-semibold text-white"
+                              : "font-medium text-white/55 hover:bg-white/5 hover:text-white"
+                          }`}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="console-active"
+                              className="absolute inset-0 rounded-xl bg-primary shadow-[0_10px_24px_-12px_rgba(107,102,222,0.9)]"
+                              transition={{
+                                type: "spring",
+                                bounce: 0.15,
+                                duration: 0.45,
+                              }}
+                            />
+                          )}
+                          <Icon size={18} className="relative" />
+                          <span className="relative flex-1">{label}</span>
+                          {badge ? (
+                            <span
+                              className={`relative rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                                isActive
+                                  ? "bg-white text-primary"
+                                  : "bg-white/10 text-white"
+                              }`}
+                            >
+                              {badge}
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
+                    </NavLink>
+                  ),
+                )}
               </div>
             </div>
           ))}

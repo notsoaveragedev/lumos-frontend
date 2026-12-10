@@ -5,7 +5,8 @@ import HoldButton from "../components/HoldButton";
 import PasswordMeter from "../components/PasswordMeter";
 import { RULES, strength } from "../components/password";
 import QrCode from "../components/QrCode";
-import { Field, Panel, Toggle } from "../components/ui";
+import { Field, Panel } from "../components/ui";
+import Toggle from "../../../components/Toggle";
 
 interface SecurityProps {
   twoFactor: boolean;

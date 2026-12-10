@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import LumenRays from "../../../components/fx/LumenRays";
 import PeepAvatar from "../../../components/fx/PeepAvatar";
-import { liveSeeds } from "../data";
+import { liveSeeds, totals } from "../data";
 
 const HISTORY = 24;
 
@@ -10,7 +10,7 @@ const LiveNow = () => {
   const [counts, setCounts] = useState(() =>
     Array.from(
       { length: HISTORY },
-      (_, i) => 30 + Math.round(6 * Math.sin(i / 3)),
+      (_, i) => 118 + Math.round(6 * Math.sin(i / 3) + 4 * Math.cos(i * 1.7)),
     ),
   );
   const watching = counts[counts.length - 1];
@@ -19,8 +19,8 @@ const LiveNow = () => {
     const id = setInterval(() => {
       setCounts((c) => {
         const next = Math.max(
-          20,
-          c[c.length - 1] + Math.round(Math.random() * 4 - 1.6),
+          90,
+          c[c.length - 1] + Math.round(Math.random() * 6 - 2.6),
         );
         return [...c.slice(1), next];
       });
@@ -28,9 +28,13 @@ const LiveNow = () => {
     return () => clearInterval(id);
   }, []);
 
-  const max = Math.max(...counts);
+  const max = Math.max(...counts) + 10;
+  const min = Math.min(...counts) - 10;
   const points = counts
-    .map((v, i) => `${(i / (HISTORY - 1)) * 100},${40 - (v / max) * 34}`)
+    .map(
+      (v, i) =>
+        `${(i / (HISTORY - 1)) * 100},${36 - ((v - min) / (max - min)) * 30}`,
+    )
     .join(" ");
 
   return (
@@ -67,7 +71,7 @@ const LiveNow = () => {
           </AnimatePresence>
         </span>
         <span className="pb-1 text-sm text-white/75">
-          learners across 2 courses
+          learners across {totals.live} courses
         </span>
       </div>
 

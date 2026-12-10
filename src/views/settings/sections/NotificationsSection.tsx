@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { LuAtSign, LuBell, LuBookOpen, LuFlame, LuMessageCircle, LuMoon, LuNewspaper, LuUsers } from "react-icons/lu";
-import { Panel, Toggle } from "../components/ui";
+import { Panel } from "../components/ui";
+import Toggle from "../../../components/Toggle";
 import type { Prefs, SetPrefs } from "../prefs";
 
 const ITEMS = [

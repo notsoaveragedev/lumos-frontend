@@ -19,18 +19,23 @@ const sections: ConsoleNavSection[] = [
   {
     label: "Teaching",
     items: [
-      { label: "Overview", path: "/teach", icon: LuLayoutDashboard },
-      { label: "Courses", path: "/teach/courses", icon: LuBookOpen },
-      { label: "Students", path: "/teach/students", icon: LuUsers },
+      {
+        label: "Overview",
+        path: "/studio",
+        icon: LuLayoutDashboard,
+        end: true,
+      },
+      { label: "Courses", path: "/studio/courses", icon: LuBookOpen },
+      { label: "Students", path: "/studio/students", icon: LuUsers },
       {
         label: "Questions",
-        path: "/teach/questions",
+        path: "/studio/questions",
         icon: LuMessageCircleQuestion,
         badge: 2,
       },
       {
         label: "Announcements",
-        path: "/teach/announcements",
+        path: "/studio/announcements",
         icon: LuMegaphone,
       },
     ],
@@ -40,13 +45,13 @@ const sections: ConsoleNavSection[] = [
     items: [
       {
         label: "Approvals",
-        path: "/teach/approvals",
+        path: "/studio/approvals",
         icon: LuBadgeCheck,
         badge: 1,
       },
-      { label: "Earnings", path: "/teach/earnings", icon: LuWallet },
-      { label: "Reviews", path: "/teach/reviews", icon: LuStar },
-      { label: "Settings", path: "/teach/settings", icon: LuSettings },
+      { label: "Earnings", path: "/studio/earnings", icon: LuWallet },
+      { label: "Reviews", path: "/studio/reviews", icon: LuStar },
+      { label: "Settings", path: "/studio/settings", icon: LuSettings },
     ],
   },
 ];
@@ -54,7 +59,7 @@ const sections: ConsoleNavSection[] = [
 const footer = (
   <div className="space-y-3">
     <Link
-      to="/teach/earnings"
+      to="/studio/earnings"
       className="block rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition hover:bg-white/10"
     >
       <span className="block text-[11px] text-white/50">Next payout</span>
@@ -66,7 +71,7 @@ const footer = (
       </span>
     </Link>
     <Link
-      to="/teach/new"
+      to="/studio/new"
       className="flex h-11 items-center justify-center gap-2 rounded-xl bg-white text-sm font-semibold text-black-primary transition hover:bg-primary-light active:scale-[0.98]"
     >
       <LuPlus /> New course
@@ -74,9 +79,9 @@ const footer = (
   </div>
 );
 
-const TeachLayout = () => (
+const StudioLayout = () => (
   <ConsoleLayout
-    area="Teach"
+    area="Studio"
     sections={sections}
     sidebarFooter={footer}
     user={teacher}
@@ -84,4 +89,4 @@ const TeachLayout = () => (
   />
 );
 
-export default TeachLayout;
+export default StudioLayout;
