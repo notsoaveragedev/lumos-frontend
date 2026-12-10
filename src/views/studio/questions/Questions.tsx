@@ -142,7 +142,13 @@ const Questions = () => {
               })}
             </div>
 
-            <ol className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+            <motion.ol
+              key={tab}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="min-h-0 flex-1 overflow-y-auto px-3 pb-3"
+            >
               <AnimatePresence initial={false}>
                 {list.map((q) => {
                   const on = q.id === openId;
@@ -233,7 +239,7 @@ const Questions = () => {
                   {tab === "waiting" ? "All caught up." : "No answers yet."}
                 </li>
               )}
-            </ol>
+            </motion.ol>
           </aside>
 
           <div
