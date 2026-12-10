@@ -13,7 +13,7 @@ import {
 } from "react-icons/lu";
 import ConsoleLayout from "../../layout/ConsoleLayout";
 import type { ConsoleNavSection } from "../../components/console/ConsoleSidebar";
-import { teacher } from "./data";
+import { teacher, waitingQuestions } from "./data";
 
 const sections: ConsoleNavSection[] = [
   {
@@ -31,7 +31,7 @@ const sections: ConsoleNavSection[] = [
         label: "Questions",
         path: "/studio/questions",
         icon: LuMessageCircleQuestion,
-        badge: 2,
+        badge: waitingQuestions,
       },
       {
         label: "Announcements",

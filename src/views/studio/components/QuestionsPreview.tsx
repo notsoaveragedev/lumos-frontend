@@ -1,15 +1,14 @@
 import { Link } from "react-router-dom";
 import { LuCheck } from "react-icons/lu";
 import Card from "../../../components/console/Card";
-import { questions } from "../data";
+import PeepAvatar from "../../../components/fx/PeepAvatar";
+import { questions, waitingQuestions } from "../data";
 
 const QuestionsPreview = () => {
-  const waiting = questions.filter((q) => !q.answered).length;
-
   return (
     <Card
       title="Questions"
-      subtitle={`${waiting} waiting, you usually reply in 6 hours`}
+      subtitle={`${waitingQuestions} waiting, you usually reply in 6 hours`}
       action={
         <Link
           to="/studio/questions"
@@ -20,16 +19,12 @@ const QuestionsPreview = () => {
       }
     >
       <ul className="grid gap-3 md:grid-cols-3">
-        {questions.map((q) => (
+        {[questions[0], questions[1], questions[4]].map((q) => (
           <li
             key={q.id}
-            className={`flex gap-3 rounded-2xl bg-bg-grey p-4 ${q.answered ? "opacity-60" : ""}`}
+            className={`flex gap-3 rounded-2xl bg-bg-grey p-4 ${q.answer ? "opacity-60" : ""}`}
           >
-            <img
-              src={q.avatar}
-              alt=""
-              className="h-9 w-9 shrink-0 rounded-full object-cover"
-            />
+            <PeepAvatar seed={q.name} size={36} />
             <div className="flex min-w-0 flex-1 flex-col">
               <p className="flex items-baseline gap-2 text-sm">
                 <span className="font-medium text-text-primary">{q.name}</span>
@@ -37,11 +32,13 @@ const QuestionsPreview = () => {
                   {q.asked}
                 </span>
               </p>
-              <p className="truncate text-[11px] text-text-muted">{q.lesson}</p>
+              <p className="truncate text-[11px] text-text-muted">
+                Lesson {q.lesson}, {q.lessonTitle}
+              </p>
               <p className="mb-3 mt-1.5 text-sm leading-snug text-text-secondary">
                 {q.text}
               </p>
-              {q.answered ? (
+              {q.answer ? (
                 <p className="mt-auto flex items-center gap-1 pt-3 text-xs font-medium text-success">
                   <LuCheck /> Answered
                 </p>

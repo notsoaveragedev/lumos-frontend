@@ -1,8 +1,5 @@
 import type { Arc, Marker } from "cobe";
-import f2 from "../../assets/images/avatars/f2.jpg";
 import f4 from "../../assets/images/avatars/f4.jpg";
-import m1 from "../../assets/images/avatars/m1.jpg";
-import m3 from "../../assets/images/avatars/m3.jpg";
 
 const img = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=640&h=400&fit=crop`;
@@ -261,8 +258,8 @@ export const today = [
   },
   {
     kind: "questions",
-    title: "2 learners are waiting on you",
-    meta: "Oldest asked 6 hours ago",
+    title: "4 learners are waiting on you",
+    meta: "3 of them are stuck on auto layout",
     action: "Answer questions",
     path: "/studio/questions",
   },
@@ -327,33 +324,128 @@ export const funnel = {
     "A fifth of learners stop at lesson 9, Auto layout in practice. Splitting it in two could help.",
 };
 
-export const questions = [
+export interface Question {
+  id: number;
+  name: string;
+  city: string;
+  courseId: string;
+  lesson: number;
+  lessonTitle: string;
+  at: string;
+  length: string;
+  waited: number;
+  asked: string;
+  text: string;
+  topic?: string;
+  answer?: string;
+  pinned?: boolean;
+}
+
+export const questions: Question[] = [
   {
     id: 1,
     name: "Aarav Kapoor",
-    avatar: m1,
-    lesson: "Lesson 15, Prototyping a sign-up",
+    city: "Mumbai",
+    courseId: "ui-design",
+    lesson: 15,
+    lessonTitle: "Prototyping a sign-up",
+    at: "06:48",
+    length: "14:20",
+    waited: 2,
     asked: "2h ago",
     text: "Should the error state show on blur or only when they press submit?",
   },
   {
     id: 2,
     name: "Meera Shah",
-    avatar: f2,
-    lesson: "Lesson 9, Auto layout in practice",
+    city: "Pune",
+    courseId: "ui-design",
+    lesson: 9,
+    lessonTitle: "Auto layout in practice",
+    at: "04:12",
+    length: "18:05",
+    waited: 6,
     asked: "6h ago",
+    topic: "Auto layout",
     text: "Auto layout keeps fighting my absolutely positioned badge. What's the right fix?",
   },
   {
     id: 3,
+    name: "Kofi Mensah",
+    city: "Accra",
+    courseId: "ui-design",
+    lesson: 9,
+    lessonTitle: "Auto layout in practice",
+    at: "07:30",
+    length: "18:05",
+    waited: 9,
+    asked: "9h ago",
+    topic: "Auto layout",
+    text: "My frame collapses to zero height when I hide the last layer. Is that a bug?",
+  },
+  {
+    id: 4,
+    name: "Ada Okafor",
+    city: "Lagos",
+    courseId: "ui-design",
+    lesson: 9,
+    lessonTitle: "Auto layout in practice",
+    at: "11:02",
+    length: "18:05",
+    waited: 14,
+    asked: "14h ago",
+    topic: "Auto layout",
+    text: "When do I use hug contents and when do I use fill container?",
+  },
+  {
+    id: 5,
     name: "Marco Silva",
-    avatar: m3,
-    lesson: "Lesson 4, Colour with a purpose",
+    city: "São Paulo",
+    courseId: "ui-design",
+    lesson: 4,
+    lessonTitle: "Colour with a purpose",
+    at: "02:55",
+    length: "12:40",
+    waited: 0,
     asked: "Yesterday",
     text: "How many greys does a real product palette need?",
-    answered: true,
+    answer:
+      "Usually 8 to 10. Pick one for text, one for secondary text, one for borders and a few surfaces, then stop. Lesson 5 shows the exact set I use.",
+    pinned: true,
+  },
+  {
+    id: 6,
+    name: "Yuki Tanaka",
+    city: "Tokyo",
+    courseId: "mobile-patterns",
+    lesson: 6,
+    lessonTitle: "Sheets and modals",
+    at: "03:20",
+    length: "10:15",
+    waited: 0,
+    asked: "2 days ago",
+    text: "Bottom sheet or full modal for a filter screen with 12 options?",
+    answer:
+      "Full modal. A sheet works for 3 to 5 quick choices, but 12 options need room to scroll and a clear Apply button.",
+  },
+  {
+    id: 7,
+    name: "Liam O'Brien",
+    city: "Dublin",
+    courseId: "prototyping",
+    lesson: 11,
+    lessonTitle: "Smart animate",
+    at: "05:05",
+    length: "11:50",
+    waited: 0,
+    asked: "3 days ago",
+    text: "Smart animate jumps instead of sliding. What am I missing?",
+    answer:
+      "The layer names must match on both frames. Rename them so they are identical and the slide will come back.",
   },
 ];
+
+export const waitingQuestions = questions.filter((q) => !q.answer).length;
 
 export const liveSeeds = ["Ada", "Marco", "Nadia", "Kofi"];
 
