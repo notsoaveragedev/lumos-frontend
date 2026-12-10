@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { LuBell, LuSearch, LuShoppingCart } from "react-icons/lu";
 import NotificationsDropdown from "./NotificationsDropdown";
 import CartDropdown from "./CartDropdown";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 
 const Navbar = () => {
   const navigate = useNavigate();

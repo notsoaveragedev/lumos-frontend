@@ -328,6 +328,10 @@ const mentorInfo = {
   bio: "Senior Product Designer with 10+ years of experience",
 };
 
+// Shown before the video starts so the player is never an empty black box.
+const VIDEO_POSTER =
+  "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1280&h=720&fit=crop";
+
 const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
@@ -624,7 +628,9 @@ const Watch = () => {
             <video
               ref={videoRef}
               src={courseVideo}
-              className="w-full h-full object-contain"
+              poster={VIDEO_POSTER}
+              preload="metadata"
+              className="w-full h-full object-cover"
               onClick={togglePlay}
             />
 

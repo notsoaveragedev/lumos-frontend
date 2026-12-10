@@ -14,7 +14,7 @@ import {
   LuCheck,
 } from "react-icons/lu";
 import { Button } from "antd";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../context/useCart";
 
 interface Course {
   id: string;

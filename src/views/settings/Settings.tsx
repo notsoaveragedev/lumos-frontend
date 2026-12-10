@@ -17,6 +17,15 @@ import {
 
 import m1 from "../../assets/images/avatars/m1.jpg";
 
+// Static mock QR pattern (5x5). Kept outside render so it stays stable.
+const QR_PATTERN = [
+  1, 1, 0, 1, 1,
+  1, 0, 1, 0, 1,
+  0, 1, 1, 1, 0,
+  1, 0, 1, 0, 1,
+  1, 1, 0, 1, 1,
+].map(Boolean);
+
 const SESSIONS = [
   {
     id: "s1",
@@ -216,12 +225,10 @@ const Settings = () => {
                   </p>
                   <div className="w-40 h-40 bg-white rounded-xl border border-lightborder flex items-center justify-center mx-auto mb-4 shadow-sm">
                     <div className="grid grid-cols-5 gap-1">
-                      {Array.from({ length: 25 }).map((_, i) => (
+                      {QR_PATTERN.map((filled, i) => (
                         <div
                           key={i}
-                          className={`w-5 h-5 rounded-sm ${
-                            Math.random() > 0.4 ? "bg-text-primary" : "bg-white"
-                          }`}
+                          className={`w-5 h-5 rounded-sm ${filled ? "bg-text-primary" : "bg-white"}`}
                         />
                       ))}
                     </div>

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { LuArrowLeft, LuX, LuShieldCheck, LuClock, LuBookOpen, LuStar } from "react-icons/lu";
-import { useCart } from "../../context/CartContext";
+import { useCart } from "../../context/useCart";
 
 const Checkout = () => {
   const navigate = useNavigate();

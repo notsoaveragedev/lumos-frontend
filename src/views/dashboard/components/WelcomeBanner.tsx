@@ -11,7 +11,7 @@ const getGreeting = () => {
 };
 
 const funMessages = [
-  "Ready to crush some lessons today? Your brain called — it's hungry.",
+  "Ready to crush some lessons today? Your brain called. It's hungry.",
   "Another day, another chance to pretend you understand quantum physics.",
   "Your future self will thank you. Or at least buy you coffee.",
   "Fun fact: You're already smarter than yesterday. Keep going!",

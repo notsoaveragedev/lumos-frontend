@@ -1,7 +1,7 @@
 import { useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { LuX, LuShoppingCart } from "react-icons/lu";
-import { useCart } from "../context/CartContext";
+import { useCart } from "../context/useCart";
 
 interface Props {
   open: boolean;

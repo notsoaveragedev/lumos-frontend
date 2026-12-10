@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import AuthLayout from "../layout/AuthLayout";
 import MainLayout from "../layout/MainLayout";
@@ -13,6 +14,8 @@ import communityRoutes from "../views/community/router";
 import tasksRoutes from "../views/tasks/router";
 import checkoutRoutes from "../views/checkout/router";
 
+const Landing = lazy(() => import("../views/landing/Landing"));
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -20,7 +23,7 @@ const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <Navigate to="/auth/login" replace />,
+        element: <Landing />,
       },
       {
         path: "auth",

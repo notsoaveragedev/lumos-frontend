@@ -27,7 +27,12 @@ const friends = [
   { name: "Jhon Tosan", avatar: m2 },
 ];
 
-const Sidebar = () => {
+interface SidebarProps {
+  /** Force a nav item to look active (used by the landing page preview). */
+  forceActivePath?: string;
+}
+
+const Sidebar = ({ forceActivePath }: SidebarProps) => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -35,9 +40,9 @@ const Sidebar = () => {
     navigate("/auth/login");
   };
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
+  const linkClass = (path: string) => ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
-      isActive
+      isActive || path === forceActivePath
         ? "text-black-primary font-semibold [&>svg]:text-primary"
         : "text-text-secondary font-medium hover:text-black-primary"
     }`;
@@ -54,7 +59,7 @@ const Sidebar = () => {
         </p>
         <div className="flex flex-col gap-0.5">
           {navItems.map((item) => (
-            <NavLink key={item.path} to={item.path} className={linkClass}>
+            <NavLink key={item.path} to={item.path} className={linkClass(item.path)}>
               <item.icon size={18} />
               {item.label}
             </NavLink>
@@ -86,7 +91,7 @@ const Sidebar = () => {
           Settings
         </p>
         <div className="flex flex-col gap-0.5">
-          <NavLink to="/settings" className={linkClass}>
+          <NavLink to="/settings" className={linkClass("/settings")}>
             <LuSettings size={18} />
             Settings
           </NavLink>
