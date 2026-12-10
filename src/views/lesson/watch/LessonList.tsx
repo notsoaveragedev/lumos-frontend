@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { LuCheck, LuChevronDown } from "react-icons/lu";
+import { LuCheck, LuChevronDown, LuPlay } from "react-icons/lu";
 import type { syllabus } from "../../courses/data";
 
 interface LessonListProps {
@@ -10,15 +10,6 @@ interface LessonListProps {
   current: number;
   isDone: (n: number) => boolean;
 }
-
-// Three bars bouncing like an equaliser, marking the lesson that's playing.
-const NowPlaying = () => (
-  <span className="flex h-3.5 items-end gap-[2px]" aria-label="Now playing">
-    {[0, 0.2, 0.4].map((d) => (
-      <motion.span key={d} animate={{ height: ["30%", "100%", "45%", "80%", "30%"] }} transition={{ duration: 1, repeat: Infinity, delay: d }} className="w-[3px] rounded-full bg-white" />
-    ))}
-  </span>
-);
 
 // Course contents grouped by module. The module with the current lesson starts open.
 const LessonList = ({ courseId, modules, current, isDone }: LessonListProps) => {
@@ -70,7 +61,8 @@ const LessonList = ({ courseId, modules, current, isDone }: LessonListProps) => 
                               playing ? "bg-primary" : finished ? "bg-success-bg text-success" : "bg-bg-grey text-text-muted"
                             }`}
                           >
-                            {playing ? <NowPlaying /> : finished ? <LuCheck /> : l.number}
+                            {/* Current lesson gets a play mark, like the player button */}
+                            {playing ? <LuPlay className="ml-px fill-current text-[9px] text-white" /> : finished ? <LuCheck /> : l.number}
                           </span>
                           <span className="min-w-0 flex-1 truncate">{l.title}</span>
                           <span className={`shrink-0 text-xs tabular-nums ${playing ? "text-white/60" : "text-text-muted"}`}>{l.minutes}m</span>
