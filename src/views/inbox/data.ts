@@ -54,7 +54,7 @@ export const initialMessages: Record<string, Message[]> = {
       from: "them",
       text: "Great question. This lesson covers exactly that, start at the 4 minute mark.",
       time: "Yesterday",
-      lesson: { title: "Spacing and rhythm", detail: "UI Design Fundamentals · Lesson 8", path: "/lesson/watch/1-1" },
+      lesson: { title: "Grids, spacing and rhythm", detail: "UI Design Fundamentals · Lesson 2", path: "/lesson/watch/1-2" },
     },
     { id: "s3", from: "me", text: "Thank you, watching it now.", time: "Yesterday" },
   ],

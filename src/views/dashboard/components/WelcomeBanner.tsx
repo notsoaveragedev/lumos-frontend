@@ -5,6 +5,12 @@ import authBg from "../../../assets/images/auth_bg.png";
 import LumenRays from "../../../components/fx/LumenRays";
 import ProgressRing from "../../../components/fx/ProgressRing";
 import Owl from "../../../components/fx/Owl";
+import { myCourses } from "../../lesson/data";
+import { upNext } from "../../courses/data";
+
+// "Resume lesson" opens the next lesson of the course you were last in.
+const resume = myCourses[0];
+const resumePath = `/lesson/watch/${resume.id}-${upNext(resume).number}`;
 
 const GOAL_MINUTES = 45;
 const DONE_MINUTES = 32;
@@ -50,7 +56,7 @@ const WelcomeBanner = () => {
 
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <Link
-              to="/lesson/watch/1-1"
+              to={resumePath}
               className="group inline-flex h-10 items-center gap-2 rounded-xl bg-white px-4 text-sm font-medium text-black-primary transition hover:bg-primary-light active:scale-[0.98]"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white">

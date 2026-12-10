@@ -10,7 +10,8 @@ import {
 import { LuChartLine, LuGraduationCap, LuMessagesSquare, LuSquareCheck } from "react-icons/lu";
 import ScaledPreview from "./ScaledPreview";
 import MiniKanban from "./MiniKanban";
-import Watch from "../../lesson/components/Watch";
+import { WatchPage } from "../../lesson/watch/Watch";
+import { myCourses } from "../../lesson/data";
 import CommunityHome from "../../community/Home";
 import LearningActivityChart from "../../dashboard/components/LearningActivityChart";
 import Leaderboard from "../../dashboard/components/Leaderboard";
@@ -38,8 +39,8 @@ const pillars: Pillar[] = [
     body: "A focused player with chapters, resources and progress, so a ten minute gap never means starting over.",
     panel: () => (
       <ScaledPreview width={1280} height={760} className="rounded-2xl border border-lightborder bg-bg-grey">
-        <div className="h-full bg-bg-grey p-6">
-          <Watch />
+        <div className="h-full bg-bg-grey">
+          <WatchPage course={myCourses[0]} number={17} preview />
         </div>
       </ScaledPreview>
     ),

@@ -14,7 +14,7 @@ const MainLayout = () => {
   );
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const isNoPadding = ["/inbox", "/community", "/settings", "/checkout"].some((path) => location.pathname.includes(path));
+  const isNoPadding = ["/inbox", "/community", "/settings", "/checkout", "/courses/", "/lesson/watch"].some((path) => location.pathname.includes(path));
 
   const handleOnboardingSave = () => {
     localStorage.setItem(ONBOARDED_KEY, "true");

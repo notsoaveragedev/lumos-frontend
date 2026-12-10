@@ -6,6 +6,7 @@ import GlowCard from "../../../components/fx/GlowCard";
 import Tilt from "../../../components/fx/Tilt";
 import { ease } from "../../../lib/motion";
 import type { MyCourse } from "../data";
+import { upNext } from "../../courses/data";
 
 const FILTERS = ["In progress", "Completed", "All"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -31,11 +32,12 @@ const LessonTrack = ({ done, total, complete }: { done: number; total: number; c
 const CourseCard = ({ course }: { course: MyCourse }) => {
   const percent = Math.round((course.done / course.total) * 100);
   const complete = isComplete(course);
+  const next = upNext(course);
 
   return (
     <Tilt className="h-full">
       <GlowCard radius={22} className="h-full" innerClassName="flex flex-col p-2">
-        <Link to={`/lesson/watch/${course.id}-${Math.min(course.done + 1, course.total)}`} className="flex h-full flex-col">
+        <Link to={`/lesson/watch/${course.id}-${next.number}`} className="flex h-full flex-col">
           <div className="relative h-40 overflow-hidden rounded-[15px]">
             <img src={course.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
             <div className="absolute inset-0 bg-gradient-to-t from-black-primary/75 via-black-primary/10 to-transparent" />
@@ -83,7 +85,7 @@ const CourseCard = ({ course }: { course: MyCourse }) => {
                   {complete ? "Certificate" : "Up next"}
                 </span>
                 <span className="block truncate text-xs font-medium text-text-primary">
-                  {complete ? "Ready to download" : `${course.nextLesson} · ${course.minutesLeft} min`}
+                  {complete ? "Ready to download" : `${next.title} · ${next.minutes} min`}
                 </span>
               </span>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-sm transition-colors group-hover:bg-primary group-hover:text-white">

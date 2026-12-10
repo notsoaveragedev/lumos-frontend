@@ -2,7 +2,7 @@ import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
 
 const Lesson = lazy(() => import("../Lesson"));
-const Watch = lazy(() => import("../components/Watch"));
+const Watch = lazy(() => import("../watch/Watch"));
 
 const lessonRoutes: RouteObject[] = [
   {

@@ -2,20 +2,24 @@ import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LuChevronLeft, LuChevronRight, LuPlay } from "react-icons/lu";
-import f1 from "../../../assets/images/avatars/f1.jpg";
-import f2 from "../../../assets/images/avatars/f2.jpg";
-import m2 from "../../../assets/images/avatars/m2.jpg";
-import m3 from "../../../assets/images/avatars/m3.jpg";
-import m4 from "../../../assets/images/avatars/m4.jpg";
 import { ease } from "../../../lib/motion";
+import { myCourses } from "../../lesson/data";
+import { upNext } from "../../courses/data";
 
-const courses = [
-  { id: "1", image: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=480&h=300&fit=crop", name: "UI Design Fundamentals", progress: 65, lesson: "Lesson 8 of 12", left: "18 min left", mentor: "Sarah Johnson", avatar: f1 },
-  { id: "2", image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=480&h=300&fit=crop", name: "Advanced React Patterns", progress: 42, lesson: "Lesson 5 of 14", left: "24 min left", mentor: "Mike Chen", avatar: m2 },
-  { id: "3", image: "https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=480&h=300&fit=crop", name: "Node.js Masterclass", progress: 30, lesson: "Lesson 4 of 16", left: "31 min left", mentor: "Alex Rivera", avatar: m3 },
-  { id: "4", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=480&h=300&fit=crop", name: "Data Visualization", progress: 80, lesson: "Lesson 9 of 10", left: "9 min left", mentor: "Priya Patel", avatar: f2 },
-  { id: "5", image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=480&h=300&fit=crop", name: "Machine Learning Basics", progress: 18, lesson: "Lesson 2 of 11", left: "40 min left", mentor: "David Kim", avatar: m4 },
-];
+// In-progress courses, resuming at the next unfinished lesson.
+const courses = myCourses
+  .filter((c) => c.done < c.total)
+  .slice(0, 5)
+  .map((c) => {
+    const next = upNext(c);
+    return {
+      ...c,
+      progress: Math.round((c.done / c.total) * 100),
+      lesson: `Lesson ${next.number} of ${c.total}`,
+      left: `${next.minutes} min left`,
+      path: `/lesson/watch/${c.id}-${next.number}`,
+    };
+  });
 
 const arrowClass =
   "flex h-8 w-8 items-center justify-center rounded-full bg-white text-text-secondary ring-1 ring-lightborder transition hover:text-primary hover:ring-primary/30 active:scale-95";
@@ -51,7 +55,7 @@ const ContinueWatching = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 + i * 0.06, duration: 0.6, ease: ease.out }}
-            onClick={() => navigate(`/lesson/watch/${course.id}-1`)}
+            onClick={() => navigate(course.path)}
             className="group w-[248px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left ring-1 ring-lightborder transition-shadow duration-300 hover:shadow-[0_16px_34px_-18px_rgba(107,102,222,.55)]"
           >
             <div className="relative h-[140px] overflow-hidden">
@@ -86,7 +90,7 @@ const ContinueWatching = () => {
               <p className="truncate text-sm font-semibold text-text-primary">{course.name}</p>
               <p className="mt-2 flex items-center gap-2 text-xs text-text-muted">
                 <img src={course.avatar} alt="" className="h-5 w-5 rounded-full object-cover" />
-                {course.mentor}
+                {course.instructor}
               </p>
             </div>
           </motion.button>

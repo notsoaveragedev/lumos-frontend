@@ -17,8 +17,6 @@ export interface MyCourse {
   avatar: string;
   done: number;
   total: number;
-  nextLesson: string;
-  minutesLeft: number;
 }
 
 export interface ShopCourse {
@@ -39,14 +37,14 @@ const img = (id: string, w = 640, h = 400) => `https://images.unsplash.com/photo
 export const heroImg = (src: string) => src.replace("w=640&h=400", "w=1600&h=900");
 
 export const myCourses: MyCourse[] = [
-  { id: "1", name: "UI Design Fundamentals", image: img("1561070791-2526d30994b5"), category: "Design", instructor: "Sarah Johnson", avatar: f4, done: 16, total: 24, nextLesson: "Spacing and rhythm", minutesLeft: 18 },
-  { id: "2", name: "Advanced React Patterns", image: img("1555066931-4365d14bab8c"), category: "Development", instructor: "Mike Chen", avatar: m2, done: 13, total: 32, nextLesson: "Compound components", minutesLeft: 24 },
-  { id: "4", name: "Data Visualization with D3", image: img("1551288049-bebda4e38f71"), category: "Data", instructor: "Priya Patel", avatar: f2, done: 16, total: 20, nextLesson: "Animated transitions", minutesLeft: 9 },
-  { id: "3", name: "Node.js Masterclass", image: img("1518432031352-d6fc5c10da5a"), category: "Development", instructor: "Alex Rivera", avatar: m3, done: 8, total: 28, nextLesson: "Streams and buffers", minutesLeft: 31 },
-  { id: "6", name: "Cloud Computing Basics", image: img("1558494949-ef010cbdcc31"), category: "Cloud", instructor: "Emma Wilson", avatar: f1, done: 15, total: 28, nextLesson: "Load balancers", minutesLeft: 22 },
-  { id: "5", name: "Machine Learning Intro", image: img("1526374965328-7f61d4dc18c5"), category: "Data", instructor: "David Kim", avatar: m4, done: 5, total: 36, nextLesson: "Linear regression", minutesLeft: 40 },
-  { id: "8", name: "DevOps for Beginners", image: img("1504639725590-34d0984388bd"), category: "Cloud", instructor: "Sofia Garcia", avatar: f3, done: 30, total: 30, nextLesson: "Course complete", minutesLeft: 0 },
-  { id: "10", name: "Web Security Basics", image: img("1460925895917-afdab827c52f"), category: "Security", instructor: "Chris Anderson", avatar: m2, done: 18, total: 18, nextLesson: "Course complete", minutesLeft: 0 },
+  { id: "1", name: "UI Design Fundamentals", image: img("1561070791-2526d30994b5"), category: "Design", instructor: "Sarah Johnson", avatar: f4, done: 16, total: 24 },
+  { id: "2", name: "Advanced React Patterns", image: img("1555066931-4365d14bab8c"), category: "Development", instructor: "Mike Chen", avatar: m2, done: 13, total: 32 },
+  { id: "4", name: "Data Visualization with D3", image: img("1551288049-bebda4e38f71"), category: "Data", instructor: "Priya Patel", avatar: f2, done: 16, total: 20 },
+  { id: "3", name: "Node.js Masterclass", image: img("1518432031352-d6fc5c10da5a"), category: "Development", instructor: "Alex Rivera", avatar: m3, done: 8, total: 28 },
+  { id: "6", name: "Cloud Computing Basics", image: img("1558494949-ef010cbdcc31"), category: "Cloud", instructor: "Emma Wilson", avatar: f1, done: 15, total: 28 },
+  { id: "5", name: "Machine Learning Intro", image: img("1526374965328-7f61d4dc18c5"), category: "Data", instructor: "David Kim", avatar: m4, done: 5, total: 36 },
+  { id: "8", name: "DevOps for Beginners", image: img("1504639725590-34d0984388bd"), category: "Cloud", instructor: "Sofia Garcia", avatar: f3, done: 30, total: 30 },
+  { id: "10", name: "Web Security Basics", image: img("1460925895917-afdab827c52f"), category: "Security", instructor: "Chris Anderson", avatar: m2, done: 18, total: 18 },
 ];
 
 export const shopCourses: ShopCourse[] = [

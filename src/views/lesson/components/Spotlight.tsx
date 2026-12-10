@@ -5,6 +5,7 @@ import { LuClock, LuPlay } from "react-icons/lu";
 import LumenRays from "../../../components/fx/LumenRays";
 import { ease } from "../../../lib/motion";
 import { heroImg, type MyCourse } from "../data";
+import { upNext } from "../../courses/data";
 
 const SLIDE_SECONDS = 7;
 
@@ -15,6 +16,7 @@ const Spotlight = ({ courses }: { courses: MyCourse[] }) => {
   const [paused, setPaused] = useState(false);
   const course = courses[index];
   const percent = Math.round((course.done / course.total) * 100);
+  const nextLesson = upNext(course);
   const next = () => setIndex((i) => (i + 1) % courses.length);
 
   const timerBar = (active: boolean) =>
@@ -87,10 +89,10 @@ const Spotlight = ({ courses }: { courses: MyCourse[] }) => {
               >
                 <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-white/75">
                   <span>
-                    Up next: <span className="font-medium text-white">Lesson {course.done + 1} · {course.nextLesson}</span>
+                    Up next: <span className="font-medium text-white">Lesson {nextLesson.number} · {nextLesson.title}</span>
                   </span>
                   <span className="flex items-center gap-1">
-                    <LuClock className="text-xs" /> {course.minutesLeft} min
+                    <LuClock className="text-xs" /> {nextLesson.minutes} min
                   </span>
                 </p>
 
@@ -115,7 +117,7 @@ const Spotlight = ({ courses }: { courses: MyCourse[] }) => {
                 </div>
 
                 <Link
-                  to={`/lesson/watch/${course.id}-${course.done + 1}`}
+                  to={`/lesson/watch/${course.id}-${nextLesson.number}`}
                   className="mt-6 inline-flex h-11 items-center gap-2.5 rounded-xl bg-white pl-2 pr-5 text-sm font-semibold text-black-primary shadow-[0_10px_30px_-10px_rgba(255,255,255,.5)] transition hover:bg-primary-light active:scale-[0.98]"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white">

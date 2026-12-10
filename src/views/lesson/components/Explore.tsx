@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import { LuBookOpen, LuCheck, LuClock, LuSearch, LuShoppingCart, LuStar } from "react-icons/lu";
 import GlowCard from "../../../components/fx/GlowCard";
@@ -59,7 +60,7 @@ const initials = (name: string) => name.split(" ").map((p) => p[0]).join("").sli
 const ShopCard = ({ course }: { course: ShopCourse }) => (
   <Tilt className="h-full">
     <GlowCard radius={22} className="h-full" innerClassName="flex flex-col p-2">
-      <div className="relative h-44 overflow-hidden rounded-[15px]">
+      <Link to={`/courses/${course.id}`} aria-label={`View ${course.name}`} className="relative block h-44 overflow-hidden rounded-[15px]">
         <img src={course.image} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
         <div className="absolute inset-0 bg-gradient-to-t from-black-primary/70 via-transparent to-black-primary/20" />
 
@@ -78,11 +79,13 @@ const ShopCard = ({ course }: { course: ShopCourse }) => (
             <span className="font-normal text-white/70">· {course.students.toLocaleString()} learners</span>
           </span>
         </div>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col gap-3 px-2.5 pb-2.5 pt-4">
         <div>
-          <p className="line-clamp-1 text-[15px] font-semibold tracking-[-0.01em] text-text-primary">{course.name}</p>
+          <Link to={`/courses/${course.id}`} className="line-clamp-1 text-[15px] font-semibold tracking-[-0.01em] text-text-primary hover:text-primary">
+            {course.name}
+          </Link>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-text-muted">
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary-light text-[8px] font-bold text-primary">
               {initials(course.instructor)}
@@ -118,8 +121,15 @@ const Explore = ({ courses }: { courses: ShopCourse[] }) => {
     .filter((c) => (category === "All" || c.category === category) && `${c.name} ${c.instructor}`.toLowerCase().includes(q))
     .sort(sorters[sort]);
 
+  // /courses and /lesson#explore land here.
+  const ref = useRef<HTMLElement>(null);
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#explore") ref.current?.scrollIntoView({ behavior: "smooth" });
+  }, [hash]);
+
   return (
-    <section>
+    <section id="explore" ref={ref} className="scroll-mt-4">
       <div className="mb-8">
         <h2 className="text-lg font-semibold tracking-[-0.01em] text-text-primary">Explore courses</h2>
         <p className="mt-0.5 text-xs text-text-muted">Hand-picked by mentors, updated every week.</p>
