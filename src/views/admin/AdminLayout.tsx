@@ -11,12 +11,16 @@ import ConsoleLayout from "../../layout/ConsoleLayout";
 import StudioSkeleton from "../studio/components/StudioSkeleton";
 import { admin, decisions } from "./data";
 import { applications } from "./instructors/data";
-import { openQueue, pendingApplications, useAdmin } from "./store";
+import { openQueue, openReports, pendingApplications, useAdmin } from "./store";
 
 const count = (kind: (typeof decisions)[number]["kind"]) =>
   decisions.find((d) => d.kind === kind)?.count;
 
-const nav = (open: number, apps: number): ConsoleNavSection[] => [
+const nav = (
+  open: number,
+  apps: number,
+  reports: number,
+): ConsoleNavSection[] => [
   {
     label: "Platform",
     items: [
@@ -37,7 +41,7 @@ const nav = (open: number, apps: number): ConsoleNavSection[] => [
         label: "Reports",
         path: "/admin/reports",
         icon: LuFlag,
-        badge: count("reports"),
+        badge: reports,
       },
     ],
   },
@@ -63,6 +67,7 @@ const AdminLayout = () => {
       sections={nav(
         openQueue(state).length,
         pendingApplications(state, applications.length),
+        openReports(state).length,
       )}
       user={admin}
       switchTo={{ label: "Learner view", path: "/dashboard" }}

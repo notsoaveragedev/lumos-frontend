@@ -182,7 +182,7 @@ export const decisions = [
   {
     kind: "reports",
     title: "Reports waiting on a decision",
-    meta: "2 reviews, 1 post, 1 refund dispute",
+    meta: "2 reviews, 1 Q&A post, 1 refund dispute",
     action: "Open reports",
     path: "/admin/reports",
     count: 4,

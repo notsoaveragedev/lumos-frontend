@@ -7,8 +7,9 @@ const AdminLayout = lazy(() => import("../AdminLayout"));
 const Overview = lazy(() => import("../Overview"));
 const Queue = lazy(() => import("../queue/Queue"));
 const Instructors = lazy(() => import("../instructors/Instructors"));
+const Reports = lazy(() => import("../reports/Reports"));
 
-const upcoming = ["reports", "payouts", "settings"];
+const upcoming = ["payouts", "settings"];
 
 const adminRoutes: RouteObject[] = [
   {
@@ -20,6 +21,7 @@ const adminRoutes: RouteObject[] = [
           { index: true, element: <Overview /> },
           { path: "queue", element: <Queue /> },
           { path: "instructors", element: <Instructors /> },
+          { path: "reports", element: <Reports /> },
           ...upcoming.map((path) => ({
             path,
             element: <ComingSoon backTo="/admin" />,

@@ -4,7 +4,7 @@ import { LuArrowRight, LuFlag, LuLandmark, LuUserPlus } from "react-icons/lu";
 import { ease } from "../../../lib/motion";
 import { decisions } from "../data";
 import { applications } from "../instructors/data";
-import { pendingApplications, useAdmin } from "../store";
+import { openReports, pendingApplications, useAdmin } from "../store";
 
 const look = {
   reports: { icon: LuFlag, tile: "bg-error-bg text-error" },
@@ -17,7 +17,9 @@ const Decisions = () => {
   const live = (kind: (typeof decisions)[number]["kind"], count: number) =>
     kind === "instructors"
       ? pendingApplications(state, applications.length)
-      : count;
+      : kind === "reports"
+        ? openReports(state).length
+        : count;
 
   return (
     <div className="grid h-full gap-3 sm:grid-cols-3">

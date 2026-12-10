@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { admin, queue } from "./data";
+import { reports } from "./reports/data";
 
 export type Decision = "approved" | "sent-back";
 export type Verdict = "approved" | "declined" | "asked";
@@ -9,6 +10,7 @@ interface AdminState {
   decisions: Record<string, Decision>;
   verdicts: Record<string, Verdict>;
   released: string[];
+  resolved: Record<string, string>;
 }
 
 let state: AdminState = {
@@ -16,6 +18,7 @@ let state: AdminState = {
   decisions: {},
   verdicts: {},
   released: [],
+  resolved: {},
 };
 
 const listeners = new Set<() => void>();
@@ -44,7 +47,17 @@ export const takenByMe = (s: AdminState) =>
 export const pendingApplications = (s: AdminState, total: number) =>
   total - Object.keys(s.verdicts).length;
 
+export const openReports = (s: AdminState) =>
+  reports.filter((r) => !s.resolved[r.id]);
+
 export const adminStore = {
+  resolve: (id: string, outcome: string) =>
+    update({ resolved: { ...state.resolved, [id]: outcome } }),
+  reopen: (id: string) => {
+    const resolved = { ...state.resolved };
+    delete resolved[id];
+    update({ resolved });
+  },
   judge: (id: string, verdict: Verdict) =>
     update({ verdicts: { ...state.verdicts, [id]: verdict } }),
   unjudge: (id: string) => {
