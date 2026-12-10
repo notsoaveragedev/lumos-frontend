@@ -1,309 +1,268 @@
 import { useState } from "react";
-import { Avatar, Input, Switch } from "antd";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
-  LuShield,
-  LuSmartphone,
+  LuBell,
+  LuCheck,
+  LuGraduationCap,
   LuLaptop,
-  LuGlobe,
-  LuCamera,
+  LuShield,
   LuUser,
-  LuMail,
-  LuPhone,
-  LuMapPin,
-  LuCalendar,
-  LuLock,
-  LuKey,
-  LuLogOut,
 } from "react-icons/lu";
+import ProgressRing from "../../components/fx/ProgressRing";
+import { ease } from "../../lib/motion";
+import { initialPrefs, type Prefs } from "./prefs";
+import ProfileSection, { Avatar } from "./sections/ProfileSection";
+import LearningSection from "./sections/LearningSection";
+import NotificationsSection from "./sections/NotificationsSection";
+import SecuritySection from "./sections/SecuritySection";
+import SessionsSection from "./sections/SessionsSection";
 
-import m1 from "../../assets/images/avatars/m1.jpg";
-
-// Static mock QR pattern (5x5). Kept outside render so it stays stable.
-const QR_PATTERN = [
-  1, 1, 0, 1, 1,
-  1, 0, 1, 0, 1,
-  0, 1, 1, 1, 0,
-  1, 0, 1, 0, 1,
-  1, 1, 0, 1, 1,
-].map(Boolean);
-
-const SESSIONS = [
+const SECTIONS = [
+  { id: "profile", label: "Profile", note: "Name, picture, bio", icon: LuUser },
   {
-    id: "s1",
-    device: "MacBook Pro",
+    id: "learning",
+    label: "Learning",
+    note: "Goal and schedule",
+    icon: LuGraduationCap,
+  },
+  {
+    id: "notifications",
+    label: "Notifications",
+    note: "What pings you",
+    icon: LuBell,
+  },
+  {
+    id: "security",
+    label: "Security",
+    note: "Password and 2FA",
+    icon: LuShield,
+  },
+  {
+    id: "sessions",
+    label: "Devices",
+    note: "Where you're signed in",
     icon: LuLaptop,
-    browser: "Chrome 122",
-    ip: "192.168.1.45",
-    location: "Mumbai, IN",
-    lastActive: "Active now",
-    current: true,
   },
-  {
-    id: "s2",
-    device: "iPhone 15 Pro",
-    icon: LuSmartphone,
-    browser: "Safari 17",
-    ip: "10.0.0.12",
-    location: "Mumbai, IN",
-    lastActive: "2 hours ago",
-    current: false,
-  },
-  {
-    id: "s3",
-    device: "Windows Desktop",
-    icon: LuLaptop,
-    browser: "Firefox 124",
-    ip: "172.16.0.88",
-    location: "Delhi, IN",
-    lastActive: "3 days ago",
-    current: false,
-  },
-];
+] as const;
+
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 const Settings = () => {
-  const [mfaEnabled, setMfaEnabled] = useState(false);
-  const [activeSection, setActiveSection] = useState("profile");
+  const [section, setSection] = useState<SectionId>("profile");
+  const [prefs, setPrefs] = useState<Prefs>(initialPrefs);
+  const [saved, setSaved] = useState<Prefs>(initialPrefs);
+  const [justSaved, setJustSaved] = useState(false);
+  const [twoFactor, setTwoFactor] = useState(false);
+  const [strongPassword, setStrongPassword] = useState(false);
 
-  const sections = [
-    { id: "profile", label: "Profile", icon: LuCamera },
-    { id: "security", label: "Security", icon: LuShield },
-    { id: "sessions", label: "Sessions", icon: LuGlobe },
+  const dirty = JSON.stringify(prefs) !== JSON.stringify(saved);
+  const set = (patch: Partial<Prefs>) => setPrefs((p) => ({ ...p, ...patch }));
+
+  const save = () => {
+    setSaved(prefs);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 1600);
+  };
+
+  // Account health: each finished item fills the ring a little more.
+  const checks = [
+    { label: "Email verified", done: true },
+    { label: "Picture added", done: true },
+    { label: "Daily goal set", done: true },
+    { label: "Strong password", done: strongPassword },
+    { label: "Two-factor on", done: twoFactor },
   ];
+  const score = checks.filter((c) => c.done).length / checks.length;
 
   return (
-    <div className="flex-1 overflow-y-auto bg-bg-grey">
-      <div className="max-w-5xl mx-auto px-6 py-8">
-        <h1 className="text-xl font-bold text-text-primary mb-8">Settings</h1>
+    <MotionConfig reducedMotion="user">
+      <div className="relative flex h-full flex-col bg-bg-grey">
+        <div className="flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-[1180px] p-4 sm:p-6">
+            <div className="mb-6 flex items-center gap-4">
+              <Avatar id={saved.avatar} size={48} />
+              <div className="min-w-0">
+                <h1 className="text-2xl font-semibold tracking-tight text-text-primary">
+                  Settings
+                </h1>
+                <p className="truncate text-sm text-text-muted">
+                  Signed in as {saved.email}
+                </p>
+              </div>
+            </div>
 
-        {/* Section Tabs */}
-        <div className="flex gap-2 mb-8">
-          {sections.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setActiveSection(s.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                activeSection === s.id
-                  ? "bg-primary text-white shadow-sm"
-                  : "bg-bg-primary text-text-secondary hover:bg-bg-grey border border-lightborder"
-              }`}
-            >
-              <s.icon size={16} />
-              {s.label}
-            </button>
-          ))}
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
+              <aside className="min-w-0 space-y-4 lg:sticky lg:top-0 lg:self-start">
+                {/* Section nav: a row of pills on mobile, a list on desktop */}
+                <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:rounded-[22px] lg:bg-white lg:p-2 lg:ring-1 lg:ring-lightborder">
+                  {SECTIONS.map((s) => {
+                    const active = section === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSection(s.id)}
+                        className={`relative flex shrink-0 items-center gap-3 rounded-2xl px-3 py-2 text-left transition-colors lg:py-2.5 ${active ? "text-white" : "bg-white text-text-secondary ring-1 ring-lightborder hover:text-text-primary lg:bg-transparent lg:ring-0 lg:hover:bg-bg-grey"}`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="settings-nav"
+                            className="absolute inset-0 rounded-2xl bg-black-primary"
+                            transition={{
+                              type: "spring",
+                              bounce: 0.2,
+                              duration: 0.45,
+                            }}
+                          />
+                        )}
+                        <s.icon
+                          className={`relative text-base ${active ? "text-primary-light" : ""}`}
+                        />
+                        <span className="relative">
+                          <span className="block text-sm font-medium">
+                            {s.label}
+                          </span>
+                          <span
+                            className={`hidden text-[11px] lg:block ${active ? "text-white/55" : "text-text-muted"}`}
+                          >
+                            {s.note}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <section className="hidden rounded-[22px] bg-white p-5 ring-1 ring-lightborder lg:block">
+                  <div className="flex items-center gap-3">
+                    <ProgressRing
+                      progress={score}
+                      size={64}
+                      stroke={6}
+                      barClassName={
+                        score === 1 ? "stroke-success" : "stroke-primary"
+                      }
+                    >
+                      <span className="text-sm font-semibold text-text-primary tabular-nums">
+                        {Math.round(score * 100)}%
+                      </span>
+                    </ProgressRing>
+                    <div>
+                      <p className="text-sm font-semibold text-text-primary">
+                        Account health
+                      </p>
+                      <p className="text-xs text-text-muted">
+                        {score === 1
+                          ? "All done. Nice."
+                          : `${checks.length - checks.filter((c) => c.done).length} things left`}
+                      </p>
+                    </div>
+                  </div>
+                  <ul className="mt-4 space-y-2">
+                    {checks.map((c) => (
+                      <li
+                        key={c.label}
+                        className="flex items-center gap-2.5 text-xs"
+                      >
+                        <motion.span
+                          animate={{ scale: c.done ? [1, 1.35, 1] : 1 }}
+                          className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${c.done ? "bg-success text-white" : "border border-dashed border-text-muted"}`}
+                        >
+                          {c.done && <LuCheck />}
+                        </motion.span>
+                        {c.done ? (
+                          <span className="text-text-secondary">{c.label}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSection("security")}
+                            className="font-medium text-primary hover:underline"
+                          >
+                            {c.label}
+                          </button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              </aside>
+
+              <main className="min-w-0 pb-24">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={section}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.25, ease: ease.out }}
+                  >
+                    {section === "profile" && (
+                      <ProfileSection prefs={prefs} set={set} />
+                    )}
+                    {section === "learning" && (
+                      <LearningSection prefs={prefs} set={set} />
+                    )}
+                    {section === "notifications" && (
+                      <NotificationsSection prefs={prefs} set={set} />
+                    )}
+                    {section === "security" && (
+                      <SecuritySection
+                        twoFactor={twoFactor}
+                        setTwoFactor={setTwoFactor}
+                        onPasswordChanged={() => setStrongPassword(true)}
+                      />
+                    )}
+                    {section === "sessions" && <SessionsSection />}
+                  </motion.div>
+                </AnimatePresence>
+              </main>
+            </div>
+          </div>
         </div>
 
-        {/* Profile Section */}
-        {activeSection === "profile" && (
-          <div className="space-y-6">
-            {/* Avatar Card */}
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <div className="flex items-center gap-6">
-                <div className="relative group">
-                  <Avatar src={m1} size={80} className="border-2 border-lightborder shadow-sm" />
-                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                    <LuCamera className="text-white" size={20} />
-                  </div>
-                </div>
-                <div>
-                  <h2 className="text-lg font-bold text-text-primary">John Doe</h2>
-                  <p className="text-[13px] text-text-muted">Student · Joined March 2024</p>
-                  <button className="mt-3 text-primary text-[13px] font-medium hover:text-primary-hover transition-colors">
-                    Change avatar
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Personal Info */}
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-text-primary mb-5">Personal Information</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Full Name</label>
-                  <Input defaultValue="John Doe" className="h-10 rounded-lg" prefix={<LuUser size={14} className="text-text-muted" />} />
-                </div>
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Email Address</label>
-                  <Input defaultValue="john.doe@university.edu" className="h-10 rounded-lg" prefix={<LuMail size={14} className="text-text-muted" />} />
-                </div>
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Phone Number</label>
-                  <Input defaultValue="+91 98765 43210" className="h-10 rounded-lg" prefix={<LuPhone size={14} className="text-text-muted" />} />
-                </div>
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Location</label>
-                  <Input defaultValue="Mumbai, India" className="h-10 rounded-lg" prefix={<LuMapPin size={14} className="text-text-muted" />} />
-                </div>
-              </div>
-              <div className="mt-5">
-                <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Bio</label>
-                <Input.TextArea
-                  defaultValue="Passionate about learning and building great products. Currently exploring React and modern web development."
-                  autoSize={{ minRows: 3, maxRows: 5 }}
-                  className="rounded-lg"
-                />
-              </div>
-              <div className="flex justify-end mt-6">
-                <button className="bg-primary hover:bg-primary-hover text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm">
-                  Save Changes
-                </button>
-              </div>
-            </div>
-
-            {/* Account Details */}
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-text-primary mb-5">Account Details</h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between py-3 border-b border-lightborder/50">
-                  <div className="flex items-center gap-3">
-                    <LuCalendar size={16} className="text-text-muted" />
-                    <span className="text-[13px] text-text-secondary">Member since</span>
-                  </div>
-                  <span className="text-[13px] font-medium text-text-primary">March 15, 2024</span>
-                </div>
-                <div className="flex items-center justify-between py-3 border-b border-lightborder/50">
-                  <div className="flex items-center gap-3">
-                    <LuGlobe size={16} className="text-text-muted" />
-                    <span className="text-[13px] text-text-secondary">Language</span>
-                  </div>
-                  <span className="text-[13px] font-medium text-text-primary">English (US)</span>
-                </div>
-                <div className="flex items-center justify-between py-3">
-                  <div className="flex items-center gap-3">
-                    <LuShield size={16} className="text-text-muted" />
-                    <span className="text-[13px] text-text-secondary">Account Status</span>
-                  </div>
-                  <span className="text-[11px] bg-success/10 text-success px-2.5 py-1 rounded-full font-semibold">Active</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Security Section */}
-        {activeSection === "security" && (
-          <div className="space-y-6">
-            {/* Change Password */}
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <h3 className="text-sm font-bold text-text-primary mb-5 flex items-center gap-2">
-                <LuLock size={16} /> Change Password
-              </h3>
-              <div className="space-y-4 max-w-md">
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Current Password</label>
-                  <Input.Password className="h-10 rounded-lg" placeholder="Enter current password" />
-                </div>
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">New Password</label>
-                  <Input.Password className="h-10 rounded-lg" placeholder="Enter new password" />
-                </div>
-                <div>
-                  <label className="text-[12px] font-medium text-text-muted mb-1.5 block">Confirm New Password</label>
-                  <Input.Password className="h-10 rounded-lg" placeholder="Confirm new password" />
-                </div>
-                <button className="bg-primary hover:bg-primary-hover text-white px-6 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm mt-2">
-                  Update Password
-                </button>
-              </div>
-            </div>
-
-            {/* MFA */}
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <LuKey size={16} /> Multi-Factor Authentication
-                  </h3>
-                  <p className="text-[12px] text-text-muted mt-1">Add an extra layer of security to your account.</p>
-                </div>
-                <Switch checked={mfaEnabled} onChange={setMfaEnabled} />
-              </div>
-              {mfaEnabled && (
-                <div className="mt-4 p-5 bg-bg-grey rounded-xl border border-lightborder">
-                  <p className="text-[13px] text-text-secondary mb-4">
-                    Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)
-                  </p>
-                  <div className="w-40 h-40 bg-white rounded-xl border border-lightborder flex items-center justify-center mx-auto mb-4 shadow-sm">
-                    <div className="grid grid-cols-5 gap-1">
-                      {QR_PATTERN.map((filled, i) => (
-                        <div
-                          key={i}
-                          className={`w-5 h-5 rounded-sm ${filled ? "bg-text-primary" : "bg-white"}`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-[11px] text-text-muted text-center">
-                    Or enter setup key manually: <span className="font-mono font-bold text-text-primary">JBSWY3DPEHPK3PXP</span>
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Sessions Section */}
-        {activeSection === "sessions" && (
-          <div className="space-y-6">
-            <div className="bg-bg-primary rounded-xl border border-lightborder p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <div>
-                  <h3 className="text-sm font-bold text-text-primary">Active Sessions</h3>
-                  <p className="text-[12px] text-text-muted mt-1">Devices where your account is currently logged in.</p>
-                </div>
-                <button className="flex items-center gap-2 text-error text-[13px] font-medium hover:text-error/80 transition-colors">
-                  <LuLogOut size={14} />
-                  Sign out all
-                </button>
-              </div>
-
-              <div className="space-y-3">
-                {SESSIONS.map((session) => (
-                  <div
-                    key={session.id}
-                    className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${
-                      session.current ? "bg-primary/5 border-primary/20" : "bg-bg-grey border-lightborder hover:bg-bg-secondary"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                        session.current ? "bg-primary/10 text-primary" : "bg-bg-secondary text-text-muted border border-lightborder"
-                      }`}>
-                        <session.icon size={20} />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="text-[13px] font-semibold text-text-primary">{session.device}</p>
-                          {session.current && (
-                            <span className="text-[10px] bg-success/10 text-success px-2 py-0.5 rounded-full font-bold">This device</span>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-text-muted mt-0.5">
-                          {session.browser} · {session.ip} · {session.location}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <span className={`text-[11px] font-medium ${
-                        session.current ? "text-success" : "text-text-muted"
-                      }`}>
-                        {session.lastActive}
-                      </span>
-                      {!session.current && (
-                        <button className="text-[12px] text-error font-medium hover:text-error/80 transition-colors">
-                          Revoke
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Floating save bar: slides up when something changed */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4">
+          <AnimatePresence>
+            {(dirty || justSaved) && (
+              <motion.div
+                initial={{ y: 80, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 80, opacity: 0 }}
+                transition={{ type: "spring", bounce: 0.3, duration: 0.5 }}
+                className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-black-primary py-2 pl-4 pr-2 text-sm text-white shadow-[0_20px_40px_-16px_rgba(20,20,20,0.6)]"
+              >
+                {dirty ? (
+                  <>
+                    <span className="whitespace-nowrap">Unsaved changes</span>
+                    <button
+                      type="button"
+                      onClick={() => setPrefs(saved)}
+                      className="rounded-xl px-3 py-1.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                    >
+                      Reset
+                    </button>
+                    <button
+                      type="button"
+                      onClick={save}
+                      className="rounded-xl bg-primary px-4 py-1.5 font-medium transition hover:bg-primary-hover active:scale-[0.97]"
+                    >
+                      Save
+                    </button>
+                  </>
+                ) : (
+                  <span className="flex items-center gap-2 py-1.5 pr-2">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-success text-xs">
+                      <LuCheck />
+                    </span>
+                    Changes saved
+                  </span>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
-    </div>
+    </MotionConfig>
   );
 };
 

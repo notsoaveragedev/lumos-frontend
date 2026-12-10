@@ -1,8 +1,9 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LayoutGroup, motion } from "framer-motion";
 import { LuFlame, LuLogOut, LuSettings } from "react-icons/lu";
 import Logo from "./Logo";
+import ConfirmDialog from "./ConfirmDialog";
 import LumenRays from "./fx/LumenRays";
 import { friends, navItems } from "./navItems";
 
@@ -19,8 +20,10 @@ const sectionLabel = "px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.
 const Sidebar = ({ forceActivePath, onNavigate, className = "flex" }: SidebarProps) => {
   const navigate = useNavigate();
   const groupId = useId();
+  const [confirmLogout, setConfirmLogout] = useState(false);
 
   const handleLogout = () => {
+    setConfirmLogout(false);
     onNavigate?.();
     navigate("/auth/login");
   };
@@ -113,7 +116,7 @@ const Sidebar = ({ forceActivePath, onNavigate, className = "flex" }: SidebarPro
             {renderLink("Settings", "/settings", LuSettings)}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setConfirmLogout(true)}
               className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-text-secondary transition-colors hover:bg-error-bg hover:text-error"
             >
               <LuLogOut size={18} />
@@ -122,6 +125,15 @@ const Sidebar = ({ forceActivePath, onNavigate, className = "flex" }: SidebarPro
           </div>
         </div>
       </LayoutGroup>
+
+      <ConfirmDialog
+        open={confirmLogout}
+        title="Leaving already?"
+        body="Your 7 day streak is safe until midnight. See you tomorrow."
+        confirmLabel="Log out"
+        onConfirm={handleLogout}
+        onClose={() => setConfirmLogout(false)}
+      />
     </aside>
   );
 };
