@@ -106,7 +106,7 @@ export const reports: Report[] = [
         said: "Happy to take criticism, but nothing here is copied.",
       },
       {
-        name: "Lena Fischer",
+        name: "Hana Novak",
         role: "Learner",
         said: "This is just mean, not useful to anyone deciding.",
       },

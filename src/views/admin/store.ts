@@ -2,6 +2,12 @@ import { useSyncExternalStore } from "react";
 import { admin, queue } from "./data";
 import { issues, type Fix } from "./payouts/data";
 import { reports } from "./reports/data";
+import {
+  initialRules,
+  pastLog,
+  type LogEntry,
+  type Rules,
+} from "./settings/data";
 
 export type Decision = "approved" | "sent-back";
 export type Verdict = "approved" | "declined" | "asked";
@@ -14,6 +20,8 @@ interface AdminState {
   resolved: Record<string, string>;
   fixes: Record<string, Fix>;
   runApproved: boolean;
+  rules: Rules;
+  log: LogEntry[];
 }
 
 let state: AdminState = {
@@ -24,6 +32,8 @@ let state: AdminState = {
   resolved: {},
   fixes: {},
   runApproved: false,
+  rules: initialRules,
+  log: pastLog,
 };
 
 const listeners = new Set<() => void>();
@@ -65,6 +75,8 @@ export const failedPayouts = (s: AdminState) =>
   openIssues(s).filter((i) => i.kind === "failed");
 
 export const adminStore = {
+  saveRules: (rules: Rules, entries: LogEntry[]) =>
+    update({ rules, log: [...entries, ...state.log] }),
   fix: (id: string, fix: Fix) =>
     update({ fixes: { ...state.fixes, [id]: fix } }),
   unfix: (id: string) => {
