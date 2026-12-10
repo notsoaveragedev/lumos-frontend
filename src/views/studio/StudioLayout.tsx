@@ -14,6 +14,7 @@ import {
 import ConsoleLayout from "../../layout/ConsoleLayout";
 import type { ConsoleNavSection } from "../../components/console/ConsoleSidebar";
 import { teacher, waitingQuestions } from "./data";
+import { money, nextPayout } from "./earnings/data";
 
 const sections: ConsoleNavSection[] = [
   {
@@ -64,10 +65,10 @@ const footer = (
     >
       <span className="block text-[11px] text-white/50">Next payout</span>
       <span className="mt-1 block text-xl font-semibold tabular-nums">
-        $1,842.60
+        {money(nextPayout.amount, true)}
       </span>
       <span className="mt-0.5 block text-[11px] text-white/50">
-        Lands on January 1
+        Lands on {nextPayout.short}
       </span>
     </Link>
     <Link
