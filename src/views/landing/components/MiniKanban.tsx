@@ -23,9 +23,12 @@ const MiniKanban = () => {
   const move = (taskId: string, status: TaskStatus) =>
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
 
+  const toggle = (taskId: string) =>
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: t.status === "done" ? "todo" : "done" } : t)));
+
   return (
     <div>
-      <TasksKanban tasks={tasks} onTaskMove={move} />
+      <TasksKanban tasks={tasks} onTaskMove={move} onToggle={toggle} />
     </div>
   );
 };

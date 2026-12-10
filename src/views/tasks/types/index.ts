@@ -1,6 +1,6 @@
 export type TaskStatus = "todo" | "in_progress" | "done";
 export type TaskPriority = "low" | "medium" | "high";
-export type ViewMode = "table" | "kanban";
+export type ViewMode = "board" | "list";
 
 export interface Task {
   id: string;
@@ -10,12 +10,15 @@ export interface Task {
   priority: TaskPriority;
   dateCreated: string;
   dueDate: string;
+  course?: string;
+  subtasks?: { done: number; total: number };
 }
 
 export interface TaskFilters {
   search: string;
-  status: TaskStatus | "all";
   priority: TaskPriority | "all";
+  /** A YYYY-MM-DD due date, or null for every day. */
+  day: string | null;
 }
 
 export interface KanbanColumnConfig {
@@ -29,4 +32,5 @@ export interface TaskFormData {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: string;
+  course?: string;
 }
