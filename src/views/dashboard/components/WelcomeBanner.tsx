@@ -4,6 +4,7 @@ import { LuArrowRight, LuMoon, LuPlay, LuSun, LuSunset } from "react-icons/lu";
 import authBg from "../../../assets/images/auth_bg.png";
 import LumenRays from "../../../components/fx/LumenRays";
 import ProgressRing from "../../../components/fx/ProgressRing";
+import Owl from "../../../components/fx/Owl";
 
 const GOAL_MINUTES = 45;
 const DONE_MINUTES = 32;
@@ -67,21 +68,24 @@ const WelcomeBanner = () => {
           </div>
         </div>
 
-        {/* Daily goal */}
-        <div className="hidden items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 pr-5 backdrop-blur-md @xl:flex">
-          <ProgressRing
-            progress={DONE_MINUTES / GOAL_MINUTES}
-            size={84}
-            stroke={7}
-            trackClassName="stroke-white/20"
-            barClassName="stroke-white"
-          >
-            <span className="text-lg font-semibold leading-none text-white tabular-nums">{DONE_MINUTES}</span>
-            <span className="mt-0.5 text-[10px] text-white/65">of {GOAL_MINUTES} min</span>
-          </ProgressRing>
-          <div className="text-white">
-            <p className="text-sm font-semibold">Today's goal</p>
-            <p className="mt-1 text-xs text-white/65">{GOAL_MINUTES - DONE_MINUTES} min to go</p>
+        {/* Daily goal, with Ollie perched on top */}
+        <div className="relative hidden @xl:block">
+          <Owl size={72} className="absolute -top-[52px] right-4" />
+          <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 pr-5 backdrop-blur-md">
+            <ProgressRing
+              progress={DONE_MINUTES / GOAL_MINUTES}
+              size={84}
+              stroke={7}
+              trackClassName="stroke-white/20"
+              barClassName="stroke-white"
+            >
+              <span className="text-lg font-semibold leading-none text-white tabular-nums">{DONE_MINUTES}</span>
+              <span className="mt-0.5 text-[10px] text-white/65">of {GOAL_MINUTES} min</span>
+            </ProgressRing>
+            <div className="text-white">
+              <p className="text-sm font-semibold">Today's goal</p>
+              <p className="mt-1 text-xs text-white/65">{GOAL_MINUTES - DONE_MINUTES} min to go</p>
+            </div>
           </div>
         </div>
       </div>

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 
 interface TaskCheckProps {
@@ -7,12 +6,8 @@ interface TaskCheckProps {
   label: string;
 }
 
-const BURST = Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2);
-
-// Round checkbox: the tick draws itself and a small burst of light fires on complete.
+// Round checkbox: the tick draws itself on complete.
 const TaskCheck = ({ checked, onChange, label }: TaskCheckProps) => {
-  const [burst, setBurst] = useState(0);
-
   return (
     <button
       type="button"
@@ -22,7 +17,6 @@ const TaskCheck = ({ checked, onChange, label }: TaskCheckProps) => {
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
-        if (!checked) setBurst((b) => b + 1);
         onChange();
       }}
       className="relative mt-px flex h-5 w-5 shrink-0 items-center justify-center"
@@ -52,16 +46,6 @@ const TaskCheck = ({ checked, onChange, label }: TaskCheckProps) => {
         />
       </svg>
 
-      {burst > 0 &&
-        BURST.map((angle, i) => (
-          <motion.span
-            key={`${burst}-${i}`}
-            className="pointer-events-none absolute h-1 w-1 rounded-full bg-primary"
-            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{ x: Math.cos(angle) * 16, y: Math.sin(angle) * 16, opacity: 0, scale: 0.4 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-          />
-        ))}
     </button>
   );
 };

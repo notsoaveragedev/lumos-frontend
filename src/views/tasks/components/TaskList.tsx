@@ -1,6 +1,7 @@
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { LuBookOpen, LuListChecks } from "react-icons/lu";
 import TaskCheck from "./TaskCheck";
+import Owl from "../../../components/fx/Owl";
 import { daysUntil, dueLabel, PRIORITY } from "../utils";
 import type { Task } from "../types";
 
@@ -80,7 +81,11 @@ const TaskList = ({ tasks, onToggle }: TaskListProps) => (
         );
       })}
       {tasks.length === 0 && (
-        <p className="rounded-2xl bg-white py-14 text-center text-sm text-text-muted ring-1 ring-lightborder">No tasks match these filters.</p>
+        <div className="flex flex-col items-center rounded-2xl bg-white py-10 text-center ring-1 ring-lightborder">
+          <Owl size={88} />
+          <p className="mt-2 text-sm font-medium text-text-primary">Nothing here</p>
+          <p className="mt-1 text-xs text-text-muted">No tasks match these filters. Try another day or priority.</p>
+        </div>
       )}
     </div>
   </LayoutGroup>
