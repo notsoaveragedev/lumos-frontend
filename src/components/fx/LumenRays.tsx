@@ -9,6 +9,8 @@ interface LumenRaysProps {
   intensity?: number;
   /** Show the bright source point at the apex. */
   showSource?: boolean;
+  /** "light" uses white rays, for dark or photographic backgrounds. */
+  tone?: "primary" | "light";
 }
 
 /**
@@ -21,6 +23,7 @@ const LumenRays = ({
   spread = 64,
   intensity = 1,
   showSource = true,
+  tone = "primary",
 }: LumenRaysProps) => {
   const reduce = useReducedMotion();
   const half = spread / 2;
@@ -30,7 +33,10 @@ const LumenRays = ({
   const falloff = "radial-gradient(ellipse 70% 95% at 50% 0%, #000 0%, rgba(0,0,0,.55) 45%, transparent 85%)";
 
   const raysStyle: CSSProperties = {
-    background: `repeating-conic-gradient(from 0deg at 50% 0%, rgba(107,102,222,${a(0.16)}) 0deg 1.6deg, rgba(235,235,251,${a(0.0)}) 1.6deg 4.5deg)`,
+    background:
+      tone === "light"
+        ? `repeating-conic-gradient(from 0deg at 50% 0%, rgba(255,255,255,${a(0.2)}) 0deg 1.6deg, rgba(255,255,255,0) 1.6deg 4.5deg)`
+        : `repeating-conic-gradient(from 0deg at 50% 0%, rgba(107,102,222,${a(0.16)}) 0deg 1.6deg, rgba(235,235,251,0) 1.6deg 4.5deg)`,
     maskImage: `${cone}, ${falloff}`,
     WebkitMaskImage: `${cone}, ${falloff}`,
     maskComposite: "intersect",
@@ -38,7 +44,10 @@ const LumenRays = ({
   };
 
   const washStyle: CSSProperties = {
-    background: `radial-gradient(ellipse 38% 75% at 50% 0%, rgba(107,102,222,${a(0.16)}) 0%, rgba(235,235,251,${a(0.35)}) 40%, transparent 75%)`,
+    background:
+      tone === "light"
+        ? `radial-gradient(ellipse 38% 75% at 50% 0%, rgba(255,255,255,${a(0.22)}) 0%, rgba(235,235,251,${a(0.1)}) 40%, transparent 75%)`
+        : `radial-gradient(ellipse 38% 75% at 50% 0%, rgba(107,102,222,${a(0.16)}) 0%, rgba(235,235,251,${a(0.35)}) 40%, transparent 75%)`,
     maskImage: cone,
     WebkitMaskImage: cone,
   };

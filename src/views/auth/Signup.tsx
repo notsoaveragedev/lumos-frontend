@@ -1,83 +1,119 @@
 import { useState } from "react";
 import { Button } from "antd";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import type { Dayjs } from "dayjs";
 import CustomInput from "../../components/CustomInput";
+import CustomPassword from "../../components/CustomPassword";
 import CustomSelect from "../../components/CustomSelect";
 import CustomDatePicker from "../../components/CustomDatePicker";
+import AuthHeader from "./components/AuthHeader";
+import PasswordStrength from "./components/PasswordStrength";
+import { scorePassword } from "./components/passwordScore";
+import { Stagger, StaggerItem } from "./components/Stagger";
+import { useDemoSubmit } from "./components/useDemoSubmit";
+
+type Errors = Partial<Record<"name" | "email" | "password", string>>;
 
 const Signup = () => {
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [country, setCountry] = useState<string | undefined>(undefined);
   const [dob, setDob] = useState<Dayjs | null>(null);
   const [gender, setGender] = useState<string | undefined>(undefined);
+  const [errors, setErrors] = useState<Errors>({});
+  const { loading, submit } = useDemoSubmit(900);
 
-  const handleSubmit = () => {
-    console.log({ name, email, phone, country, dob, gender });
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: Errors = {
+      name: name.trim() ? undefined : "Tell us your name.",
+      email: /\S+@\S+\.\S+/.test(email) ? undefined : "Enter a valid email address.",
+      password: scorePassword(password) >= 2 ? undefined : "Choose a stronger password.",
+    };
+    setErrors(next);
+    if (Object.values(next).some(Boolean)) return;
+    submit(() => navigate("/dashboard"));
   };
 
   return (
-    <div className="w-full">
-      <h1 className="text-2xl font-bold text-black-primary mb-1">
-        Create Account
-      </h1>
-      <p className="text-text-secondary text-sm mb-8">
-        Fill in your details to get started
-      </p>
+    <Stagger>
+      <AuthHeader title="Create your account" subtitle="It takes a minute. Your first lesson is waiting." />
 
-      <div className="flex flex-col gap-5">
-        <CustomInput
-          label="Full Name"
-          placeholder="John Doe"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <StaggerItem>
+          <CustomInput
+            label="Full name"
+            autoComplete="name"
+            placeholder="Aarav Kapoor"
+            value={name}
+            error={errors.name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </StaggerItem>
 
-        <CustomInput
-          label="Email"
-          placeholder="john@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <StaggerItem>
+          <CustomInput
+            label="Email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            error={errors.email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </StaggerItem>
 
-        <CustomInput
-          label="Phone Number"
-          placeholder="+1 234 567 890"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
+        <StaggerItem>
+          <CustomPassword
+            label="Password"
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            value={password}
+            error={errors.password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <PasswordStrength password={password} />
+        </StaggerItem>
 
-        <CustomSelect
-          label="Country"
-          placeholder="Select country"
-          value={country}
-          onChange={(val) => setCountry(val)}
-          options={[
-            { value: "us", label: "United States" },
-            { value: "uk", label: "United Kingdom" },
-            { value: "in", label: "India" },
-            { value: "ca", label: "Canada" },
-            { value: "au", label: "Australia" },
-            { value: "de", label: "Germany" },
-            { value: "fr", label: "France" },
-          ]}
-        />
+        <StaggerItem className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <CustomInput
+            label="Phone (optional)"
+            type="tel"
+            autoComplete="tel"
+            placeholder="+91 98765 43210"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <CustomSelect
+            label="Country"
+            placeholder="Select country"
+            value={country}
+            onChange={(val) => setCountry(val)}
+            options={[
+              { value: "us", label: "United States" },
+              { value: "uk", label: "United Kingdom" },
+              { value: "in", label: "India" },
+              { value: "ca", label: "Canada" },
+              { value: "au", label: "Australia" },
+              { value: "de", label: "Germany" },
+              { value: "fr", label: "France" },
+            ]}
+          />
+        </StaggerItem>
 
-        <div className="flex gap-4">
+        <StaggerItem className="grid gap-5 sm:grid-cols-2 sm:gap-4">
           <CustomDatePicker
-            label="Date of Birth"
-            containerClass="flex-1"
+            label="Date of birth"
             className="w-full"
             placeholder="Select date"
             value={dob}
             onChange={(date) => setDob(date)}
           />
-
           <CustomSelect
             label="Gender"
-            containerClass="flex-1"
             placeholder="Select"
             value={gender}
             onChange={(val) => setGender(val)}
@@ -85,22 +121,30 @@ const Signup = () => {
               { value: "male", label: "Male" },
               { value: "female", label: "Female" },
               { value: "other", label: "Other" },
+              { value: "none", label: "Prefer not to say" },
             ]}
           />
-        </div>
+        </StaggerItem>
 
-        <Button type="primary" block onClick={handleSubmit} className="mt-1">
-          Sign Up
-        </Button>
-      </div>
+        <StaggerItem>
+          <Button type="primary" htmlType="submit" block loading={loading} className="mt-1">
+            Create account
+          </Button>
+          <p className="mt-3 text-center text-[11px] leading-relaxed text-text-muted">
+            By creating an account you agree to the Terms and Privacy Policy.
+          </p>
+        </StaggerItem>
+      </form>
 
-      <p className="text-center text-sm text-text-secondary mt-6">
-        Already have an account?{" "}
-        <Link to="/auth/login" className="text-primary font-medium">
-          Log in
-        </Link>
-      </p>
-    </div>
+      <StaggerItem>
+        <p className="mt-6 text-center text-sm text-text-secondary">
+          Already have an account?{" "}
+          <Link to="/auth/login" className="font-semibold text-primary hover:underline">
+            Log in
+          </Link>
+        </p>
+      </StaggerItem>
+    </Stagger>
   );
 };
 
