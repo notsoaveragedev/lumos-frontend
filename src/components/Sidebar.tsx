@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LayoutGroup, motion } from "framer-motion";
-import { LuFlame, LuLogOut, LuSettings } from "react-icons/lu";
+import { LuFlame, LuLogOut, LuPresentation, LuSettings } from "react-icons/lu";
 import Logo from "./Logo";
 import ConfirmDialog from "./ConfirmDialog";
 import LumenRays from "./fx/LumenRays";
@@ -113,6 +113,7 @@ const Sidebar = ({ forceActivePath, onNavigate, className = "flex" }: SidebarPro
           </Link>
 
           <div className="flex flex-col gap-0.5">
+            {renderLink("Teach on Lumos", "/teach", LuPresentation)}
             {renderLink("Settings", "/settings", LuSettings)}
             <button
               type="button"
