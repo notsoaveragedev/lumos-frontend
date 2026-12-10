@@ -7,10 +7,10 @@ const Overview = lazy(() => import("../Overview"));
 const Courses = lazy(() => import("../courses/Courses"));
 const CourseDetail = lazy(() => import("../courses/CourseDetail"));
 const NewCourse = lazy(() => import("../new/NewCourse"));
+const Students = lazy(() => import("../students/Students"));
 const NotFound = lazy(() => import("../NotFound"));
 
 const upcoming = [
-  "students",
   "questions",
   "announcements",
   "approvals",
@@ -22,16 +22,21 @@ const upcoming = [
 const studioRoutes: RouteObject[] = [
   {
     path: "studio",
-    element: <StudioLayout />,
     children: [
-      { index: true, element: <Overview /> },
-      { path: "courses", element: <Courses /> },
-      { path: "courses/:id", element: <CourseDetail /> },
-      { path: "new", element: <NewCourse /> },
-      ...upcoming.map((path) => ({
-        path,
-        element: <ComingSoon backTo="/studio" />,
-      })),
+      {
+        element: <StudioLayout />,
+        children: [
+          { index: true, element: <Overview /> },
+          { path: "courses", element: <Courses /> },
+          { path: "courses/:id", element: <CourseDetail /> },
+          { path: "new", element: <NewCourse /> },
+          { path: "students", element: <Students /> },
+          ...upcoming.map((path) => ({
+            path,
+            element: <ComingSoon backTo="/studio" />,
+          })),
+        ],
+      },
       { path: "*", element: <NotFound /> },
     ],
   },

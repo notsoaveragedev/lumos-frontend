@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Matter from "matter-js";
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { LuArrowLeft, LuClapperboard, LuRotateCcw } from "react-icons/lu";
+import Logo from "../../components/Logo";
 import LumenRays from "../../components/fx/LumenRays";
 import Owl from "../../components/fx/Owl";
 import RotatingText from "../../components/fx/RotatingText";
@@ -137,7 +138,7 @@ const CuttingFloor = ({ take }: { take: number }) => {
   return (
     <div
       ref={box}
-      className={`relative h-96 overflow-hidden rounded-[22px] bg-white/[0.04] ring-1 ring-white/10 sm:h-[460px] ${
+      className={`relative h-96 overflow-hidden rounded-[22px] bg-white/[0.04] ring-1 ring-white/10 sm:h-[min(64dvh,560px)] ${
         still
           ? "flex flex-wrap content-end gap-3 p-4"
           : "cursor-grab active:cursor-grabbing"
@@ -202,72 +203,89 @@ const NotFound = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-[1400px] p-4 sm:p-6">
-        <section className="relative isolate overflow-hidden rounded-[28px] bg-black-primary p-5 text-white sm:p-8 lg:p-10">
-          <LumenRays
-            tone="light"
-            spread={56}
-            intensity={0.8}
-            className="-z-10 left-[55%] top-0 h-full w-[70%] -translate-x-1/2"
-          />
-          <span
-            aria-hidden
-            className="absolute -bottom-32 left-1/3 -z-10 h-72 w-[60%] rounded-full bg-primary/30 blur-3xl"
-          />
+      <main className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden bg-black-primary text-white">
+        <LumenRays
+          tone="light"
+          spread={56}
+          intensity={0.8}
+          className="-z-10 left-[55%] top-0 h-full w-[70%] -translate-x-1/2"
+        />
+        <span
+          aria-hidden
+          className="absolute -bottom-32 left-1/3 -z-10 h-72 w-[60%] rounded-full bg-primary/30 blur-3xl"
+        />
 
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <div>
-              <div className="flex items-end gap-4">
-                <motion.div
-                  initial={{ opacity: 0, y: -30, rotate: -4 }}
-                  animate={{ opacity: 1, y: 0, rotate: -2 }}
-                  transition={{ type: "spring", stiffness: 160, damping: 14 }}
-                >
-                  <Clapper take={take} />
-                </motion.div>
-                <Owl size={76} className="hidden sm:block" />
-              </div>
+        <header className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
+          <Link
+            to="/studio"
+            className="flex items-center gap-2"
+            aria-label="Lumos Studio"
+          >
+            <Logo tone="light" />
+            <span className="mt-1 rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white/70">
+              Studio
+            </span>
+          </Link>
+          <Link
+            to="/dashboard"
+            className="text-sm font-medium text-white/60 transition hover:text-white"
+          >
+            Learner view
+          </Link>
+        </header>
 
-              <h1 className="mt-8 text-3xl font-semibold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[42px]">
-                This scene didn't make the final cut.
-              </h1>
-              <RotatingText
-                items={lines}
-                interval={4.5}
-                className="mt-3 min-h-12 max-w-md text-sm leading-relaxed text-white/70 sm:text-base"
-              />
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  to="/studio"
-                  className="flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-black-primary transition hover:bg-primary-light active:scale-[0.98]"
-                >
-                  <LuClapperboard size={15} /> Back to the studio
-                </Link>
-                <button
-                  type="button"
-                  onClick={reshoot}
-                  className="flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/10 active:scale-[0.98]"
-                >
-                  <LuRotateCcw size={15} /> Reshoot
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.history.back()}
-                  className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-white/60 transition hover:text-white"
-                >
-                  <LuArrowLeft size={15} /> Go back
-                </button>
-              </div>
-              <p className="mt-5 hidden text-xs text-white/40 sm:block">
-                Press R to reshoot. Tap a course on the floor to open it.
-              </p>
+        <div className="mx-auto grid w-full max-w-[1400px] flex-1 items-center gap-10 px-5 pb-8 pt-6 sm:px-8 lg:pt-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pb-12">
+          <div>
+            <div className="flex items-end gap-4">
+              <motion.div
+                initial={{ opacity: 0, y: -30, rotate: -4 }}
+                animate={{ opacity: 1, y: 0, rotate: -2 }}
+                transition={{ type: "spring", stiffness: 160, damping: 14 }}
+              >
+                <Clapper take={take} />
+              </motion.div>
+              <Owl size={76} className="hidden sm:block" />
             </div>
 
-            <CuttingFloor take={take} />
+            <h1 className="mt-8 text-3xl font-semibold leading-[1.1] tracking-tight [text-wrap:balance] sm:text-[42px]">
+              This scene didn't make the final cut.
+            </h1>
+            <RotatingText
+              items={lines}
+              interval={4.5}
+              className="mt-3 min-h-12 max-w-md text-sm leading-relaxed text-white/70 sm:text-base"
+            />
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/studio"
+                className="flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-black-primary transition hover:bg-primary-light active:scale-[0.98]"
+              >
+                <LuClapperboard size={15} /> Back to the studio
+              </Link>
+              <button
+                type="button"
+                onClick={reshoot}
+                className="flex h-11 items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/10 active:scale-[0.98]"
+              >
+                <LuRotateCcw size={15} /> Reshoot
+              </button>
+              <button
+                type="button"
+                onClick={() => window.history.back()}
+                className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium text-white/60 transition hover:text-white"
+              >
+                <LuArrowLeft size={15} /> Go back
+              </button>
+            </div>
+            <p className="mt-5 hidden text-xs text-white/40 sm:block">
+              Press R to reshoot. Tap a course on the floor to open it.
+            </p>
           </div>
-        </section>
-      </div>
+
+          <CuttingFloor take={take} />
+        </div>
+      </main>
     </MotionConfig>
   );
 };
