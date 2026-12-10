@@ -3,6 +3,7 @@ import Hero from "./components/Hero";
 import BuiltWith from "./components/BuiltWith";
 import Statement from "./components/Statement";
 import Pillars from "./components/Pillars";
+import Consoles from "./components/Consoles";
 import Details from "./components/Details";
 import FinalCta from "./components/FinalCta";
 import Footer from "./components/Footer";
@@ -16,6 +17,7 @@ const Landing = () => {
         <BuiltWith />
         <Statement />
         <Pillars />
+        <Consoles />
         <Details />
         <FinalCta />
       </main>

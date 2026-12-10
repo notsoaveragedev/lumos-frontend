@@ -63,7 +63,7 @@ const Hero = () => {
           {...rise(0.3)}
           className="mt-5 max-w-[34rem] text-base leading-relaxed text-text-secondary md:text-lg"
         >
-          Courses, tasks and a study community in one calm workspace. Pick up exactly where you left off.
+          One calm workspace for learners, a studio for instructors and a console for the team running it.
         </motion.p>
 
         <motion.div {...rise(0.4)} className="mt-8 flex flex-wrap items-center justify-center gap-3">

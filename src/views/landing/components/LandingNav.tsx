@@ -24,6 +24,7 @@ const LandingNav = () => {
         <div className="hidden items-center gap-1 md:flex">
           {[
             { label: "Features", href: "#features" },
+            { label: "Apps", href: "#consoles" },
             { label: "Details", href: "#details" },
             { label: "Built with", href: "#built-with" },
           ].map((l) => (

@@ -7,6 +7,8 @@ import RevenueChart from "./components/RevenueChart";
 import Funnel from "./components/Funnel";
 import CourseTable from "./components/CourseTable";
 import QuestionsPreview from "./components/QuestionsPreview";
+import Audience from "./components/Audience";
+import ReviewsPreview from "./components/ReviewsPreview";
 import Owl from "../../components/fx/Owl";
 import RotatingText from "../../components/fx/RotatingText";
 import { monthToDate, teacher, today, totals } from "./data";
@@ -70,6 +72,12 @@ const Overview = () => (
       </section>
 
       <CourseTable />
+
+      <section className="grid gap-6 xl:grid-cols-2">
+        <Audience />
+        <ReviewsPreview />
+      </section>
+
       <QuestionsPreview />
     </div>
   </MotionConfig>

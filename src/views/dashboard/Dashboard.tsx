@@ -10,6 +10,9 @@ import ProfileCard from "./components/ProfileCard";
 import StreakCalendar from "./components/StreakCalendar";
 import LearningActivityChart from "./components/LearningActivityChart";
 import Leaderboard from "./components/Leaderboard";
+import ThisWeek from "./components/ThisWeek";
+import PickedForYou from "./components/PickedForYou";
+import Badges from "./components/Badges";
 
 const column = {
   hidden: {},
@@ -33,8 +36,10 @@ const Dashboard = () => (
       <motion.div variants={column} initial="hidden" animate="show" className="flex min-w-0 flex-col gap-6">
         <Item><WelcomeBanner /></Item>
         <Item><StatsCards /></Item>
+        <Item><ThisWeek /></Item>
         <Item><TopSkills /></Item>
         <Item><ContinueWatching /></Item>
+        <Item><PickedForYou /></Item>
         <Item><TasksTable /></Item>
       </motion.div>
 
@@ -48,6 +53,7 @@ const Dashboard = () => (
         <Item><StreakCalendar /></Item>
         <Item><LearningActivityChart /></Item>
         <Item><Leaderboard /></Item>
+        <Item><Badges /></Item>
       </motion.aside>
     </div>
   </MotionConfig>

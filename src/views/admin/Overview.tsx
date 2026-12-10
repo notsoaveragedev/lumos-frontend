@@ -8,6 +8,8 @@ import LiveActivity from "./components/LiveActivity";
 import Pipeline from "./components/Pipeline";
 import QueueHealth from "./components/QueueHealth";
 import QueuePreview from "./components/QueuePreview";
+import Regions from "./components/Regions";
+import TopCourses from "./components/TopCourses";
 import { admin, decisions, kpis, queue } from "./data";
 
 const headlines = [
@@ -67,6 +69,11 @@ const Overview = () => {
         <section className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <Pipeline />
           <LiveActivity />
+        </section>
+
+        <section className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <TopCourses />
+          <Regions />
         </section>
 
         <QueuePreview />

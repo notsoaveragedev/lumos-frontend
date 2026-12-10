@@ -12,6 +12,15 @@ const columns = [
     ],
   },
   {
+    title: "Teach and run",
+    links: [
+      { label: "Studio", to: "/studio" },
+      { label: "Questions", to: "/studio/questions" },
+      { label: "Earnings", to: "/studio/earnings" },
+      { label: "Admin console", to: "/admin" },
+    ],
+  },
+  {
     title: "Account",
     links: [
       { label: "Sign in", to: "/auth/login" },
@@ -24,11 +33,11 @@ const columns = [
 const Footer = () => {
   return (
     <footer className="border-t border-lightborder bg-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8">
         <div className="col-span-2 md:col-span-1">
           <Logo iconSize={26} />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-text-secondary">
-            Courses, tasks and a study community in one calm workspace.
+            Learning, teaching and running courses, in one calm product.
           </p>
         </div>
         {columns.map((col) => (
